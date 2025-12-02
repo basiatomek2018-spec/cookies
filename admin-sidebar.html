@@ -1,0 +1,44 @@
+<!-- Wspólny sidebar dla wszystkich stron admina -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="icon">🍪</div>
+        <h2>Cookie Admin</h2>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+        <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+            <i class="ti ti-settings"></i>
+            <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+            <i class="ti ti-palette"></i>
+            <span data-i18n="nav.appearance">Wygląd i styl</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+            <i class="ti ti-file-text"></i>
+            <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+        </div>
+    </div>
+
+    <div class="nav-section">
+        <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+        <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+            <i class="ti ti-chart-bar"></i>
+            <span data-i18n="nav.statistics">Statystyki</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+            <i class="ti ti-paint"></i>
+            <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+            <i class="ti ti-file-text"></i>
+            <span data-i18n="nav.reports">Raporty</span>
+        </div>
+        <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+            <i class="ti ti-download"></i>
+            <span data-i18n="nav.updates">Aktualizacje</span>
+        </div>
+    </div>
+</div>
+

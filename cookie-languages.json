@@ -1,0 +1,230 @@
+{
+  "pl": {
+    "banner": {
+      "title": "Ustawienia plików cookies",
+      "description": "Używamy plików cookies, aby poprawić Twój komfort przeglądania i analizować ruch na stronie. Wybierz rodzaje cookies, które chcesz zaakceptować.",
+      "btnSettings": "Dostosuj ustawienia",
+      "btnAcceptNecessary": "Tylko niezbędne",
+      "btnAcceptAll": "Zaakceptuj wszystkie",
+      "btnSaveSettings": "Zapisz ustawienia",
+      "btnRefreshCookies": "Odśwież listę",
+      "privacyPolicy": "Polityka prywatności"
+    },
+    "settings": {
+      "title": "Dostosuj preferencje cookies",
+      "analytics": {
+        "title": "Analityczne cookies",
+        "description": "Pomagają zrozumieć, jak użytkownicy korzystają ze strony."
+      },
+      "marketing": {
+        "title": "Marketingowe cookies",
+        "description": "Używane do personalizacji reklam."
+      },
+      "unknown": {
+        "title": "Inne cookies",
+        "description": "Pozostałe pliki cookies, które nie są sklasyfikowane w innych kategoriach."
+      },
+      "detectedCookies": "Wykryte pliki cookies",
+      "necessary": "Niezbędne",
+      "analyticsCat": "Analityczne",
+      "marketingCat": "Marketingowe",
+      "other": "Inne",
+      "noCookies": "Brak wykrytych plików"
+    },
+    "notifications": {
+      "allAccepted": "Wszystkie cookies zaakceptowane",
+      "necessaryAccepted": "Tylko niezbędne cookies zaakceptowane",
+      "settingsSaved": "Ustawienia zapisane"
+    }
+  },
+  "en": {
+    "banner": {
+      "title": "Cookie Settings",
+      "description": "We use cookies to improve your browsing experience and analyze website traffic. Choose the types of cookies you want to accept.",
+      "btnSettings": "Customize settings",
+      "btnAcceptNecessary": "Only necessary",
+      "btnAcceptAll": "Accept all",
+      "btnSaveSettings": "Save settings",
+      "btnRefreshCookies": "Refresh list",
+      "privacyPolicy": "Privacy Policy"
+    },
+    "settings": {
+      "title": "Customize cookie preferences",
+      "analytics": {
+        "title": "Analytics cookies",
+        "description": "Help understand how users interact with the website."
+      },
+      "marketing": {
+        "title": "Marketing cookies",
+        "description": "Used for advertising personalization."
+      },
+      "unknown": {
+        "title": "Other cookies",
+        "description": "Remaining cookies that are not classified in other categories."
+      },
+      "detectedCookies": "Detected cookies",
+      "necessary": "Necessary",
+      "analyticsCat": "Analytics",
+      "marketingCat": "Marketing",
+      "other": "Other",
+      "noCookies": "No cookies detected"
+    },
+    "notifications": {
+      "allAccepted": "All cookies accepted",
+      "necessaryAccepted": "Only necessary cookies accepted",
+      "settingsSaved": "Settings saved"
+    }
+  },
+  "de": {
+    "banner": {
+      "title": "Cookie-Einstellungen",
+      "description": "Wir verwenden Cookies, um Ihr Surf-Erlebnis zu verbessern und Website-Verkehr zu analysieren. Wählen Sie die Arten von Cookies aus, die Sie akzeptieren möchten.",
+      "btnSettings": "Einstellungen anpassen",
+      "btnAcceptNecessary": "Nur notwendige",
+      "btnAcceptAll": "Alle akzeptieren",
+      "btnSaveSettings": "Einstellungen speichern",
+      "btnRefreshCookies": "Liste aktualisieren",
+      "privacyPolicy": "Datenschutzrichtlinie"
+    },
+    "settings": {
+      "title": "Cookie-Einstellungen anpassen",
+      "analytics": {
+        "title": "Analytische Cookies",
+        "description": "Helfen zu verstehen, wie Nutzer mit der Website interagieren."
+      },
+      "marketing": {
+        "title": "Marketing-Cookies",
+        "description": "Werden für personalisierte Werbung verwendet."
+      },
+      "unknown": {
+        "title": "Andere Cookies",
+        "description": "Verbleibende Cookies, die nicht in andere Kategorien eingestuft sind."
+      },
+      "detectedCookies": "Erkannte Cookies",
+      "necessary": "Notwendig",
+      "analyticsCat": "Analytisch",
+      "marketingCat": "Marketing",
+      "other": "Andere",
+      "noCookies": "Keine Cookies erkannt"
+    },
+    "notifications": {
+      "allAccepted": "Alle Cookies akzeptiert",
+      "necessaryAccepted": "Nur notwendige Cookies akzeptiert",
+      "settingsSaved": "Einstellungen gespeichert"
+    }
+  },
+  "ru": {
+    "banner": {
+      "title": "Настройки файлов cookie",
+      "description": "Мы используем файлы cookie, чтобы улучшить ваш опыт просмотра и анализировать трафик сайта. Выберите типы cookie, которые вы хотите принять.",
+      "btnSettings": "Настроить",
+      "btnAcceptNecessary": "Только необходимые",
+      "btnAcceptAll": "Принять все",
+      "btnSaveSettings": "Сохранить настройки",
+      "btnRefreshCookies": "Обновить список",
+      "privacyPolicy": "Политика конфиденциальности"
+    },
+    "settings": {
+      "title": "Настроить предпочтения cookie",
+      "analytics": {
+        "title": "Аналитические cookie",
+        "description": "Помогают понять, как пользователи взаимодействуют с сайтом."
+      },
+      "marketing": {
+        "title": "Маркетинговые cookie",
+        "description": "Используются для персонализации рекламы."
+      },
+      "unknown": {
+        "title": "Другие cookie",
+        "description": "Остальные файлы cookie, которые не классифицированы в других категориях."
+      },
+      "detectedCookies": "Обнаруженные cookie",
+      "necessary": "Необходимые",
+      "analyticsCat": "Аналитические",
+      "marketingCat": "Маркетинговые",
+      "other": "Другие",
+      "noCookies": "Нет обнаруженных файлов"
+    },
+    "notifications": {
+      "allAccepted": "Все cookie приняты",
+      "necessaryAccepted": "Приняты только необходимые cookie",
+      "settingsSaved": "Настройки сохранены"
+    }
+  },
+  "it": {
+    "banner": {
+      "title": "Impostazioni dei cookie",
+      "description": "Utilizziamo i cookie per migliorare la tua esperienza di navigazione e analizzare il traffico del sito web. Scegli i tipi di cookie che desideri accettare.",
+      "btnSettings": "Personalizza impostazioni",
+      "btnAcceptNecessary": "Solo necessari",
+      "btnAcceptAll": "Accetta tutti",
+      "btnSaveSettings": "Salva impostazioni",
+      "btnRefreshCookies": "Aggiorna elenco",
+      "privacyPolicy": "Politica sulla privacy"
+    },
+    "settings": {
+      "title": "Personalizza le preferenze dei cookie",
+      "analytics": {
+        "title": "Cookie analitici",
+        "description": "Aiutano a capire come gli utenti interagiscono con il sito web."
+      },
+      "marketing": {
+        "title": "Cookie di marketing",
+        "description": "Utilizzati per la personalizzazione della pubblicità."
+      },
+      "unknown": {
+        "title": "Altri cookie",
+        "description": "Cookie rimanenti che non sono classificati in altre categorie."
+      },
+      "detectedCookies": "Cookie rilevati",
+      "necessary": "Necessari",
+      "analyticsCat": "Analitici",
+      "marketingCat": "Marketing",
+      "other": "Altri",
+      "noCookies": "Nessun cookie rilevato"
+    },
+    "notifications": {
+      "allAccepted": "Tutti i cookie accettati",
+      "necessaryAccepted": "Solo cookie necessari accettati",
+      "settingsSaved": "Impostazioni salvate"
+    }
+  },
+  "es": {
+    "banner": {
+      "title": "Configuración de cookies",
+      "description": "Utilizamos cookies para mejorar su experiencia de navegación y analizar el tráfico del sitio web. Elija los tipos de cookies que desea aceptar.",
+      "btnSettings": "Personalizar configuración",
+      "btnAcceptNecessary": "Solo necesarias",
+      "btnAcceptAll": "Aceptar todas",
+      "btnSaveSettings": "Guardar configuración",
+      "btnRefreshCookies": "Actualizar lista",
+      "privacyPolicy": "Política de privacidad"
+    },
+    "settings": {
+      "title": "Personalizar preferencias de cookies",
+      "analytics": {
+        "title": "Cookies analíticas",
+        "description": "Ayudan a entender cómo los usuarios interactúan con el sitio web."
+      },
+      "marketing": {
+        "title": "Cookies de marketing",
+        "description": "Utilizadas para la personalización de publicidad."
+      },
+      "unknown": {
+        "title": "Otras cookies",
+        "description": "Cookies restantes que no están clasificadas en otras categorías."
+      },
+      "detectedCookies": "Cookies detectadas",
+      "necessary": "Necesarias",
+      "analyticsCat": "Analíticas",
+      "marketingCat": "Marketing",
+      "other": "Otras",
+      "noCookies": "No se detectaron cookies"
+    },
+    "notifications": {
+      "allAccepted": "Todas las cookies aceptadas",
+      "necessaryAccepted": "Solo cookies necesarias aceptadas",
+      "settingsSaved": "Configuración guardada"
+    }
+  }
+}

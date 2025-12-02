@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konfiguracja Systemu Cookies</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto;
+        }
+        .header { 
+            background: white; 
+            padding: 30px 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1); 
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        .header h1 { 
+            color: #1a1a1a; 
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .header p {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+        }
+        .config-panel { 
+            display: grid; 
+            grid-template-columns: 280px 1fr; 
+            gap: 30px; 
+        }
+        .sidebar { 
+            background: white; 
+            padding: 20px; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        .main-content { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 16px; 
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+        .nav-item { 
+            padding: 14px 16px; 
+            margin: 6px 0; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            font-size: 15px;
+            color: #4a5568;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-item:hover { 
+            background: #f0f7ff; 
+            color: #1976d2;
+        }
+        .nav-item.active { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 500;
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .section h2 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #1a1a1a;
+            font-weight: 600;
+        }
+        .form-group { margin-bottom: 28px; }
+        .form-group label { 
+            display: block; 
+            margin-bottom: 10px; 
+            font-weight: 600; 
+            color: #2d3748;
+            font-size: 15px;
+        }
+        .form-control { 
+            width: 100%; 
+            padding: 14px 16px; 
+            border: 2px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 15px; 
+            transition: all 0.2s ease;
+            background: white;
+        }
+        .form-control:focus { 
+            border-color: #667eea; 
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .checkbox-group { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            margin: 16px 0;
+            padding: 12px;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+        .checkbox-group:hover {
+            background: #f8f9fa;
+        }
+        .checkbox-group input { 
+            width: 20px; 
+            height: 20px; 
+            cursor: pointer;
+        }
+        .checkbox-group label {
+            cursor: pointer;
+            font-size: 15px;
+            color: #4a5568;
+        }
+        .btn { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            border: none; 
+            padding: 14px 28px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 500;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        .btn:hover { 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-save { 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
+        }
+        .btn-save:hover {
+            box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
+        }
+        .preview-area { 
+            background: #f8f9fa; 
+            padding: 24px; 
+            border-radius: 12px; 
+            margin-top: 20px; 
+            border: 2px dashed #ddd;
+        }
+        .preview-area h4 {
+            margin-bottom: 12px;
+            color: #2d3748;
+        }
+        .preview-area pre {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .status-message { 
+            padding: 16px 20px; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            display: none;
+            font-weight: 500;
+        }
+        .status-success { 
+            background: #d4edda; 
+            color: #155724; 
+            border: 2px solid #c3e6cb; 
+        }
+        .status-error { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: 2px solid #f5c6cb; 
+        }
+        .theme-preview { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+            gap: 16px; 
+            margin-top: 16px;
+        }
+        .theme-card { 
+            padding: 20px; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            border: 3px solid transparent; 
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .theme-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: currentColor;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .theme-card:hover { 
+            transform: translateY(-4px); 
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+        .theme-card.active { 
+            border-color: #667eea;
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+        }
+        .theme-card.active::before {
+            opacity: 1;
+        }
+        .theme-card-title {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+        .theme-colors {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .color-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.3);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .lang-selector {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            display: flex;
+            gap: 6px;
+        }
+        .lang-btn {
+            padding: 6px 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            color: #4a5568;
+        }
+        .lang-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .lang-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+            transition: all 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+        }
+        @media (max-width: 1024px) {
+            .config-panel {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: 28px; height: 28px;">
+                    <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.59 20 4 16.41 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 16.41 20 12 20Z" fill="currentColor" opacity="0.3"/>
+                    <circle cx="8" cy="9" r="1.5" fill="currentColor"/>
+                    <circle cx="16" cy="9" r="1.5" fill="currentColor"/>
+                    <circle cx="12" cy="13" r="1.5" fill="currentColor"/>
+                    <circle cx="8" cy="16" r="1.5" fill="currentColor"/>
+                    <circle cx="15" cy="16" r="1.5" fill="currentColor"/>
+                </svg>
+            </div>
+            <div>
+                <h1 data-i18n="header.title">Konfiguracja Systemu Cookies</h1>
+                <p data-i18n="header.subtitle">Zarządzaj ustawieniami banera cookies</p>
+            </div>
+            <div class="lang-selector">
+                <button class="lang-btn active" data-lang="pl" onclick="changePanelLanguage('pl')">PL</button>
+                <button class="lang-btn" data-lang="en" onclick="changePanelLanguage('en')">EN</button>
+                <button class="lang-btn" data-lang="de" onclick="changePanelLanguage('de')">DE</button>
+            </div>
+        </div>
+
+        <div class="config-panel">
+            <div class="sidebar">
+                <div class="nav-item active" data-section="general">
+                    <span>⚙️</span>
+                    <span data-i18n="nav.general">Ustawienia główne</span>
+                </div>
+                <div class="nav-item" data-section="appearance">
+                    <span>🎨</span>
+                    <span data-i18n="nav.appearance">Wygląd i styl</span>
+                </div>
+                <div class="nav-item" data-section="features">
+                    <span>🚀</span>
+                    <span data-i18n="nav.features">Funkcje</span>
+                </div>
+                <div class="nav-item" data-section="preview">
+                    <span>👁️</span>
+                    <span data-i18n="nav.preview">Podgląd</span>
+                </div>
+                <div class="nav-item" data-section="advanced">
+                    <span>🔧</span>
+                    <span data-i18n="nav.advanced">Zaawansowane</span>
+                </div>
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #e2e8f0;">
+                    <div class="nav-item" onclick="window.location.href='./dashboard.html'" style="cursor: pointer;">
+                        <span>📊</span>
+                        <span>Dashboard Statystyk</span>
+                    </div>
+                    <div class="nav-item" onclick="window.location.href='./theme-editor.html'" style="cursor: pointer;">
+                        <span>🎨</span>
+                        <span>Edytor Motywów</span>
+                    </div>
+                    <div class="nav-item" onclick="window.location.href='./reports.html'" style="cursor: pointer;">
+                        <span>📋</span>
+                        <span>Raporty Zgodności</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- Sekcja główna -->
+                <div class="section active" id="general">
+                    <h2 data-i18n="general.title">Ustawienia główne</h2>
+                    <div class="form-group">
+                        <label data-i18n="general.domain">Domena cookies:</label>
+                        <input type="text" class="form-control" id="domain" placeholder=".example.com">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="general.language">Domyślny język:</label>
+                        <select class="form-control" id="defaultLanguage"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="general.position">Pozycja banera:</label>
+                        <select class="form-control" id="bannerPosition"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="general.animation">Animacja:</label>
+                        <select class="form-control" id="animation"></select>
+                    </div>
+                </div>
+
+                <!-- Sekcja wyglądu -->
+                <div class="section" id="appearance">
+                    <h2 data-i18n="appearance.title">Wygląd i styl</h2>
+                    <div class="form-group">
+                        <label data-i18n="appearance.theme">Motyw:</label>
+                        <div class="theme-preview" id="themePreview"></div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="appearance.iconPosition">Pozycja ikony floating:</label>
+                        <select class="form-control" id="floatingIconPosition"></select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="appearance.iconOffsetX">Odstęp od krawędzi X - Desktop (px):</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="range" id="floatingIconOffsetX" min="0" max="100" value="20" 
+                                   style="flex: 1; height: 8px; border-radius: 4px; background: #e2e8f0; outline: none;">
+                            <input type="number" id="floatingIconOffsetXValue" min="0" max="100" value="20" 
+                                   style="width: 80px; padding: 8px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                            <span style="color: #666; font-size: 14px;">px</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="appearance.iconOffsetY">Odstęp od krawędzi Y - Desktop (px):</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="range" id="floatingIconOffsetY" min="0" max="100" value="20" 
+                                   style="flex: 1; height: 8px; border-radius: 4px; background: #e2e8f0; outline: none;">
+                            <input type="number" id="floatingIconOffsetYValue" min="0" max="100" value="20" 
+                                   style="width: 80px; padding: 8px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                            <span style="color: #666; font-size: 14px;">px</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="appearance.iconOffsetXMobile">Odstęp od krawędzi X - Mobile (px):</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="range" id="floatingIconOffsetXMobile" min="0" max="100" value="15" 
+                                   style="flex: 1; height: 8px; border-radius: 4px; background: #e2e8f0; outline: none;">
+                            <input type="number" id="floatingIconOffsetXMobileValue" min="0" max="100" value="15" 
+                                   style="width: 80px; padding: 8px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                            <span style="color: #666; font-size: 14px;">px</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="appearance.iconOffsetYMobile">Odstęp od krawędzi Y - Mobile (px):</label>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <input type="range" id="floatingIconOffsetYMobile" min="0" max="100" value="15" 
+                                   style="flex: 1; height: 8px; border-radius: 4px; background: #e2e8f0; outline: none;">
+                            <input type="number" id="floatingIconOffsetYMobileValue" min="0" max="100" value="15" 
+                                   style="width: 80px; padding: 8px; border: 2px solid #e2e8f0; border-radius: 8px; text-align: center;">
+                            <span style="color: #666; font-size: 14px;">px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekcja funkcji -->
+                <div class="section" id="features">
+                    <h2 data-i18n="features.title">Funkcje systemu</h2>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="floatingIcon">
+                        <label for="floatingIcon" data-i18n="features.floatingIcon">Ikona floating po zamknięciu</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="autoScan">
+                        <label for="autoScan" data-i18n="features.autoScan">Automatyczne skanowanie cookies</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="notifications">
+                        <label for="notifications" data-i18n="features.notifications">Powiadomienia</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="cookieList">
+                        <label for="cookieList" data-i18n="features.cookieList">Lista wykrytych cookies</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="languageSwitch">
+                        <label for="languageSwitch" data-i18n="features.languageSwitch">Przełącznik języków</label>
+                    </div>
+                </div>
+
+                <!-- Sekcja podglądu -->
+                <div class="section" id="preview">
+                    <h2 data-i18n="preview.title">Podgląd konfiguracji</h2>
+                    <div class="preview-area">
+                        <h4 data-i18n="preview.current">Aktualne ustawienia:</h4>
+                        <pre id="configPreview"></pre>
+                    </div>
+                </div>
+
+                <!-- Sekcja zaawansowana -->
+                <div class="section" id="advanced">
+                    <h2 data-i18n="advanced.title">Ustawienia zaawansowane</h2>
+                    <div class="form-group">
+                        <label data-i18n="advanced.expiry">Czas wygaśnięcia (dni):</label>
+                        <input type="number" class="form-control" id="expiryDays" min="30" max="730">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="advanced.delay">Opóźnienie pokazania banera (ms):</label>
+                        <input type="number" class="form-control" id="autoShowDelay" min="0" max="10000">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="advanced.interval">Interwał skanowania (ms):</label>
+                        <input type="number" class="form-control" id="rescanInterval" min="1000" max="60000">
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="advanced.wait">Wait for update (ms):</label>
+                        <input type="number" class="form-control" id="waitForUpdate" min="100" max="5000">
+                    </div>
+                </div>
+
+                <div class="status-message" id="statusMessage"></div>
+                <button class="btn btn-save" onclick="saveConfig()">
+                    <span data-i18n="button.save">💾 Zapisz konfigurację</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = {};
+        let availableOptions = {};
+        let currentLang = 'pl';
+        const translations = {
+            pl: {
+                'header.title': 'Konfiguracja Systemu Cookies',
+                'header.subtitle': 'Zarządzaj ustawieniami banera cookies',
+                'nav.general': 'Ustawienia główne',
+                'nav.appearance': 'Wygląd i styl',
+                'nav.features': 'Funkcje',
+                'nav.preview': 'Podgląd',
+                'nav.advanced': 'Zaawansowane',
+                'general.title': 'Ustawienia główne',
+                'general.domain': 'Domena cookies:',
+                'general.language': 'Domyślny język:',
+                'general.position': 'Pozycja banera:',
+                'general.animation': 'Animacja:',
+                'appearance.title': 'Wygląd i styl',
+                'appearance.theme': 'Motyw:',
+                'appearance.iconPosition': 'Pozycja ikony floating:',
+                'appearance.iconOffsetX': 'Odstęp od krawędzi X - Desktop (px):',
+                'appearance.iconOffsetY': 'Odstęp od krawędzi Y - Desktop (px):',
+                'appearance.iconOffsetXMobile': 'Odstęp od krawędzi X - Mobile (px):',
+                'appearance.iconOffsetYMobile': 'Odstęp od krawędzi Y - Mobile (px):',
+                'features.title': 'Funkcje systemu',
+                'features.floatingIcon': 'Ikona floating po zamknięciu',
+                'features.autoScan': 'Automatyczne skanowanie cookies',
+                'features.notifications': 'Powiadomienia',
+                'features.cookieList': 'Lista wykrytych cookies',
+                'features.languageSwitch': 'Przełącznik języków',
+                'preview.title': 'Podgląd konfiguracji',
+                'preview.current': 'Aktualne ustawienia:',
+                'advanced.title': 'Ustawienia zaawansowane',
+                'advanced.expiry': 'Czas wygaśnięcia (dni):',
+                'advanced.delay': 'Opóźnienie pokazania banera (ms):',
+                'advanced.interval': 'Interwał skanowania (ms):',
+                'advanced.wait': 'Wait for update (ms):',
+                'button.save': '💾 Zapisz konfigurację',
+                'status.saved': 'Konfiguracja zapisana pomyślnie!',
+                'status.error': 'Błąd zapisu: ',
+                'status.loadError': 'Błąd ładowania konfiguracji: '
+            },
+            en: {
+                'header.title': 'Cookie System Configuration',
+                'header.subtitle': 'Manage cookie banner settings',
+                'nav.general': 'General Settings',
+                'nav.appearance': 'Appearance',
+                'nav.features': 'Features',
+                'nav.preview': 'Preview',
+                'nav.advanced': 'Advanced',
+                'general.title': 'General Settings',
+                'general.domain': 'Cookie Domain:',
+                'general.language': 'Default Language:',
+                'general.position': 'Banner Position:',
+                'general.animation': 'Animation:',
+                'appearance.title': 'Appearance & Style',
+                'appearance.theme': 'Theme:',
+                'appearance.iconPosition': 'Floating Icon Position:',
+                'appearance.iconOffsetX': 'Offset from edge X - Desktop (px):',
+                'appearance.iconOffsetY': 'Offset from edge Y - Desktop (px):',
+                'appearance.iconOffsetXMobile': 'Offset from edge X - Mobile (px):',
+                'appearance.iconOffsetYMobile': 'Offset from edge Y - Mobile (px):',
+                'features.title': 'System Features',
+                'features.floatingIcon': 'Floating icon after closing',
+                'features.autoScan': 'Automatic cookie scanning',
+                'features.notifications': 'Notifications',
+                'features.cookieList': 'Detected cookies list',
+                'features.languageSwitch': 'Language switcher',
+                'preview.title': 'Configuration Preview',
+                'preview.current': 'Current settings:',
+                'advanced.title': 'Advanced Settings',
+                'advanced.expiry': 'Expiry time (days):',
+                'advanced.delay': 'Banner show delay (ms):',
+                'advanced.interval': 'Scan interval (ms):',
+                'advanced.wait': 'Wait for update (ms):',
+                'button.save': '💾 Save Configuration',
+                'status.saved': 'Configuration saved successfully!',
+                'status.error': 'Save error: ',
+                'status.loadError': 'Load error: '
+            },
+            de: {
+                'header.title': 'Cookie-System Konfiguration',
+                'header.subtitle': 'Cookie-Banner Einstellungen verwalten',
+                'nav.general': 'Allgemeine Einstellungen',
+                'nav.appearance': 'Aussehen',
+                'nav.features': 'Funktionen',
+                'nav.preview': 'Vorschau',
+                'nav.advanced': 'Erweitert',
+                'general.title': 'Allgemeine Einstellungen',
+                'general.domain': 'Cookie-Domain:',
+                'general.language': 'Standardsprache:',
+                'general.position': 'Banner-Position:',
+                'general.animation': 'Animation:',
+                'appearance.title': 'Aussehen & Stil',
+                'appearance.theme': 'Design:',
+                'appearance.iconPosition': 'Schwebendes Icon Position:',
+                'appearance.iconOffsetX': 'Abstand von Kante X - Desktop (px):',
+                'appearance.iconOffsetY': 'Abstand von Kante Y - Desktop (px):',
+                'appearance.iconOffsetXMobile': 'Abstand von Kante X - Mobile (px):',
+                'appearance.iconOffsetYMobile': 'Abstand von Kante Y - Mobile (px):',
+                'features.title': 'Systemfunktionen',
+                'features.floatingIcon': 'Schwebendes Icon nach Schließen',
+                'features.autoScan': 'Automatische Cookie-Scanning',
+                'features.notifications': 'Benachrichtigungen',
+                'features.cookieList': 'Erkannte Cookies Liste',
+                'features.languageSwitch': 'Sprachumschalter',
+                'preview.title': 'Konfigurationsvorschau',
+                'preview.current': 'Aktuelle Einstellungen:',
+                'advanced.title': 'Erweiterte Einstellungen',
+                'advanced.expiry': 'Ablaufzeit (Tage):',
+                'advanced.delay': 'Banner-Anzeigeverzögerung (ms):',
+                'advanced.interval': 'Scan-Intervall (ms):',
+                'advanced.wait': 'Warten auf Update (ms):',
+                'button.save': '💾 Konfiguration speichern',
+                'status.saved': 'Konfiguration erfolgreich gespeichert!',
+                'status.error': 'Speicherfehler: ',
+                'status.loadError': 'Ladefehler: '
+            }
+        };
+
+        function translate(key) {
+            return translations[currentLang]?.[key] || translations.pl[key] || key;
+        }
+
+        function updateTranslations() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = translate(key);
+            });
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === currentLang);
+            });
+        }
+
+        function changePanelLanguage(lang) {
+            currentLang = lang;
+            updateTranslations();
+        }
+
+        // Ładowanie konfiguracji
+        async function loadConfig() {
+            try {
+                const response = await fetch('./config.php?action=get');
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentConfig = data.config;
+                    availableOptions = data.available_options;
+                    populateForm();
+                    updatePreview();
+                }
+            } catch (error) {
+                showStatus(translate('status.loadError') + error.message, 'error');
+            }
+        }
+
+        // Wypełnianie formularza
+        function populateForm() {
+            populateSelect('defaultLanguage', availableOptions.languages, currentConfig.settings.defaultLanguage);
+            populateSelect('bannerPosition', availableOptions.positions, currentConfig.settings.bannerPosition);
+            populateSelect('animation', availableOptions.animations, currentConfig.settings.animation);
+            populateSelect('floatingIconPosition', availableOptions.floating_icon_positions, currentConfig.settings.floatingIconPosition);
+
+            // Floating icon offsets - Desktop
+            const offsetX = currentConfig.settings.floatingIconOffsetX || 20;
+            const offsetY = currentConfig.settings.floatingIconOffsetY || 20;
+            document.getElementById('floatingIconOffsetX').value = offsetX;
+            document.getElementById('floatingIconOffsetXValue').value = offsetX;
+            document.getElementById('floatingIconOffsetY').value = offsetY;
+            document.getElementById('floatingIconOffsetYValue').value = offsetY;
+            
+            // Floating icon offsets - Mobile
+            const offsetXMobile = currentConfig.settings.floatingIconOffsetXMobile || 15;
+            const offsetYMobile = currentConfig.settings.floatingIconOffsetYMobile || 15;
+            document.getElementById('floatingIconOffsetXMobile').value = offsetXMobile;
+            document.getElementById('floatingIconOffsetXMobileValue').value = offsetXMobile;
+            document.getElementById('floatingIconOffsetYMobile').value = offsetYMobile;
+            document.getElementById('floatingIconOffsetYMobileValue').value = offsetYMobile;
+
+            document.getElementById('domain').value = currentConfig.settings.domain;
+            document.getElementById('expiryDays').value = currentConfig.settings.expiryDays;
+            document.getElementById('autoShowDelay').value = currentConfig.settings.autoShowDelay;
+            document.getElementById('rescanInterval').value = currentConfig.settings.rescanInterval;
+            document.getElementById('waitForUpdate').value = currentConfig.settings.waitForUpdate;
+
+            document.getElementById('floatingIcon').checked = currentConfig.features.floatingIcon;
+            document.getElementById('autoScan').checked = currentConfig.features.autoScan;
+            document.getElementById('notifications').checked = currentConfig.features.notifications;
+            document.getElementById('cookieList').checked = currentConfig.features.cookieList;
+            document.getElementById('languageSwitch').checked = currentConfig.features.languageSwitch;
+
+            createThemePreview();
+        }
+
+        function populateSelect(elementId, options, selectedValue) {
+            const select = document.getElementById(elementId);
+            select.innerHTML = '';
+            for (const [key, value] of Object.entries(options)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = value;
+                option.selected = key === selectedValue;
+                select.appendChild(option);
+            }
+        }
+
+        function createThemePreview() {
+            const preview = document.getElementById('themePreview');
+            preview.innerHTML = '';
+            
+            const themeColors = {
+                'default': { bg: '#ffffff', primary: '#1976d2', secondary: '#666666', text: '#1a1a1a' },
+                'dark': { bg: '#1a202c', primary: '#60a5fa', secondary: '#ffffff', text: '#ffffff' },
+                'minimal': { bg: '#ffffff', primary: '#000000', secondary: '#000000', text: '#000000' },
+                'colorful': { bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', primary: '#ffffff', secondary: '#f0f0f0', text: '#ffffff' },
+                'professional': { bg: '#f0f7f2', primary: '#2c5530', secondary: '#4a7c59', text: '#1a3d1f' },
+                'modern': { bg: '#ffffff', primary: '#805ad5', secondary: '#9f7aea', text: '#1a202c' }
+            };
+            
+            for (const [themeKey, themeName] of Object.entries(availableOptions.themes)) {
+                const theme = currentConfig.themes[themeKey];
+                const colors = themeColors[themeKey] || themeColors.default;
+                const card = document.createElement('div');
+                card.className = `theme-card ${themeKey === currentConfig.settings.defaultTheme ? 'active' : ''}`;
+                card.style.background = colors.bg;
+                card.style.color = colors.text;
+                card.innerHTML = `
+                    <div class="theme-card-title">${themeName}</div>
+                    <div class="theme-colors">
+                        <div class="color-dot" style="background: ${colors.primary}"></div>
+                        <div class="color-dot" style="background: ${colors.secondary}"></div>
+                    </div>
+                `;
+                card.onclick = () => {
+                    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    currentConfig.settings.defaultTheme = themeKey;
+                };
+                preview.appendChild(card);
+            }
+        }
+
+        // Zapisywanie konfiguracji
+        async function saveConfig() {
+            const config = {
+                settings: {
+                    domain: document.getElementById('domain').value,
+                    defaultLanguage: document.getElementById('defaultLanguage').value,
+                    defaultTheme: currentConfig.settings.defaultTheme,
+                    bannerPosition: document.getElementById('bannerPosition').value,
+                    animation: document.getElementById('animation').value,
+                    floatingIconPosition: document.getElementById('floatingIconPosition').value,
+                    floatingIconOffsetX: parseInt(document.getElementById('floatingIconOffsetX').value),
+                    floatingIconOffsetY: parseInt(document.getElementById('floatingIconOffsetY').value),
+                    floatingIconOffsetXMobile: parseInt(document.getElementById('floatingIconOffsetXMobile').value),
+                    floatingIconOffsetYMobile: parseInt(document.getElementById('floatingIconOffsetYMobile').value),
+                    expiryDays: parseInt(document.getElementById('expiryDays').value),
+                    autoShowDelay: parseInt(document.getElementById('autoShowDelay').value),
+                    rescanInterval: parseInt(document.getElementById('rescanInterval').value),
+                    waitForUpdate: parseInt(document.getElementById('waitForUpdate').value)
+                },
+                features: {
+                    floatingIcon: document.getElementById('floatingIcon').checked,
+                    autoScan: document.getElementById('autoScan').checked,
+                    notifications: document.getElementById('notifications').checked,
+                    cookieList: document.getElementById('cookieList').checked,
+                    languageSwitch: document.getElementById('languageSwitch').checked
+                },
+                themes: currentConfig.themes
+            };
+
+            try {
+                const response = await fetch('./config.php?action=save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ config })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showStatus(translate('status.saved'), 'success');
+                    currentConfig = result.config;
+                    updatePreview();
+                } else {
+                    showStatus(translate('status.error') + result.error, 'error');
+                }
+            } catch (error) {
+                showStatus(translate('status.error') + error.message, 'error');
+            }
+        }
+
+        function updatePreview() {
+            document.getElementById('configPreview').textContent = 
+                JSON.stringify(currentConfig, null, 2);
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('statusMessage');
+            status.textContent = message;
+            status.className = `status-message status-${type}`;
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 5000);
+        }
+
+        // Nawigacja
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.section).classList.add('active');
+            });
+        });
+
+        // Suwaki dla offsetów ikony floating
+        function setupOffsetSliders() {
+            // Desktop
+            const offsetXSlider = document.getElementById('floatingIconOffsetX');
+            const offsetXValue = document.getElementById('floatingIconOffsetXValue');
+            const offsetYSlider = document.getElementById('floatingIconOffsetY');
+            const offsetYValue = document.getElementById('floatingIconOffsetYValue');
+
+            if (offsetXSlider && offsetXValue) {
+                offsetXSlider.addEventListener('input', (e) => {
+                    offsetXValue.value = e.target.value;
+                });
+                offsetXValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                    offsetXSlider.value = val;
+                    offsetXValue.value = val;
+                });
+            }
+
+            if (offsetYSlider && offsetYValue) {
+                offsetYSlider.addEventListener('input', (e) => {
+                    offsetYValue.value = e.target.value;
+                });
+                offsetYValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                    offsetYSlider.value = val;
+                    offsetYValue.value = val;
+                });
+            }
+            
+            // Mobile
+            const offsetXMobileSlider = document.getElementById('floatingIconOffsetXMobile');
+            const offsetXMobileValue = document.getElementById('floatingIconOffsetXMobileValue');
+            const offsetYMobileSlider = document.getElementById('floatingIconOffsetYMobile');
+            const offsetYMobileValue = document.getElementById('floatingIconOffsetYMobileValue');
+
+            if (offsetXMobileSlider && offsetXMobileValue) {
+                offsetXMobileSlider.addEventListener('input', (e) => {
+                    offsetXMobileValue.value = e.target.value;
+                });
+                offsetXMobileValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                    offsetXMobileSlider.value = val;
+                    offsetXMobileValue.value = val;
+                });
+            }
+
+            if (offsetYMobileSlider && offsetYMobileValue) {
+                offsetYMobileSlider.addEventListener('input', (e) => {
+                    offsetYMobileValue.value = e.target.value;
+                });
+                offsetYMobileValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                    offsetYMobileSlider.value = val;
+                    offsetYMobileValue.value = val;
+                });
+            }
+        }
+
+        // Start
+        updateTranslations();
+        loadConfig();
+        setupOffsetSliders();
+    </script>
+</body>
+</html>

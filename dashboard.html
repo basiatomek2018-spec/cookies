@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statystyki - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body { 
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .admin-footer {
+            margin-top: auto;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--tblr-border-color);
+            background: #ffffff;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .footer-left a {
+            color: var(--tblr-primary);
+            text-decoration: none;
+            margin: 0 0.25rem;
+        }
+        .footer-left a:hover {
+            text-decoration: underline;
+        }
+        .footer-right {
+            font-weight: 500;
+            color: var(--tblr-dark);
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--tblr-sidebar-width);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .btn-primary:hover {
+            background: #1a5aa0;
+            border-color: #1a5aa0;
+        }
+        .btn-secondary {
+            background: var(--tblr-secondary);
+            color: white;
+            border-color: var(--tblr-secondary);
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #5a6268;
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .stat-card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+        }
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .stat-card-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .stat-card-icon.blue { background: rgba(var(--tblr-primary-rgb), 0.1); color: var(--tblr-primary); }
+        .stat-card-icon.green { background: rgba(47, 179, 68, 0.1); color: var(--tblr-success); }
+        .stat-card-icon.orange { background: rgba(247, 103, 7, 0.1); color: var(--tblr-warning); }
+        .stat-card-icon.purple { background: rgba(214, 51, 132, 0.1); color: var(--tblr-danger); }
+        .stat-card h3 {
+            font-size: 0.75rem;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--tblr-dark);
+            margin-bottom: 0.25rem;
+        }
+        .stat-card .change {
+            font-size: 0.8125rem;
+            color: var(--tblr-success);
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+        }
+        .tab {
+            padding: 0.75rem 1rem;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+            color: #5a6c7d;
+            margin-bottom: -1px;
+        }
+        .tab:hover {
+            color: var(--tblr-primary);
+        }
+        .tab.active {
+            color: var(--tblr-primary);
+            border-bottom-color: var(--tblr-primary);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+        .loading, .error {
+            text-align: center;
+            padding: 2.5rem;
+            color: #8c9aaf;
+        }
+        .error {
+            background: #f8d7da;
+            color: #842029;
+            border-radius: var(--tblr-border-radius);
+            margin: 1.5rem 0;
+            border: 1px solid #f5c2c7;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item active" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-select" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <h1 data-i18n="dashboard.title" style="margin: 0;">Statystyki Cookies</h1>
+                <button class="btn btn-primary" onclick="loadStats()">
+                    <i class="ti ti-refresh"></i>
+                    <span data-i18n="dashboard.refresh">Odśwież</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" data-i18n="dashboard.loading">Ładowanie statystyk...</div>
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="dashboard" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon blue">
+                            <i class="ti ti-users"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="dashboard.totalConsents">Wszystkie zgody</h3>
+                    <div class="value" id="totalConsents">0</div>
+                    <div class="change" data-i18n="dashboard.totalLabel">Łączna liczba zgód</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon green">
+                            <i class="ti ti-check"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="dashboard.allAccepted">Wszystkie zaakceptowane</h3>
+                    <div class="value" id="allAccepted">0</div>
+                    <div class="change" id="allAcceptedPercent">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon orange">
+                            <i class="ti ti-lock"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="dashboard.necessaryOnly">Tylko niezbędne</h3>
+                    <div class="value" id="necessaryOnly">0</div>
+                    <div class="change" id="necessaryPercent">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <div class="stat-card-icon purple">
+                            <i class="ti ti-settings"></i>
+                        </div>
+                    </div>
+                    <h3 data-i18n="dashboard.custom">Niestandardowe</h3>
+                    <div class="value" id="custom">0</div>
+                    <div class="change" id="customPercent">0%</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('timeline')" data-i18n="dashboard.timeline">Oś czasu</button>
+                <button class="tab" onclick="showTab('devices')" data-i18n="dashboard.devices">Urządzenia</button>
+                <button class="tab" onclick="showTab('browsers')" data-i18n="dashboard.browsers">Przeglądarki</button>
+                <button class="tab" onclick="showTab('domains')" data-i18n="dashboard.domains">Domeny</button>
+            </div>
+
+            <div id="timeline-tab" class="tab-content active">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1.5rem;" data-i18n="dashboard.timelineTitle">Zgody w czasie (ostatnie 30 dni)</h2>
+                        <div class="chart-wrapper">
+                            <canvas id="timelineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="devices-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1.5rem;" data-i18n="dashboard.devicesTitle">Podział na urządzenia</h2>
+                        <div class="chart-wrapper">
+                            <canvas id="devicesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="browsers-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1.5rem;" data-i18n="dashboard.browsersTitle">Podział na przeglądarki</h2>
+                        <div class="chart-wrapper">
+                            <canvas id="browsersChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="domains-tab" class="tab-content">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1.5rem;" data-i18n="dashboard.domainsTitle">Zgody według domen</h2>
+                        <div class="chart-wrapper">
+                            <canvas id="domainsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="admin-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span data-i18n="footer.copyright">© 2024</span>
+                    <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+                    <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+                </div>
+                <div class="footer-right">
+                    <span data-i18n="footer.version">Wersja:</span>
+                    <span id="systemVersion">1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {};
+        let translations = {};
+        let currentLang = 'pl';
+
+        async function loadTranslations(lang = 'pl') {
+            try {
+                const response = await fetch('./admin-languages.json');
+                const data = await response.json();
+                translations = data;
+                currentLang = lang;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Błąd ładowania tłumaczeń:', error);
+            }
+        }
+
+        function applyTranslations(lang) {
+            const langData = translations[lang] || translations['pl'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = langData;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            });
+            document.title = (langData.dashboard?.title || 'Statystyki') + ' - System Cookies';
+            document.getElementById('languageSwitcher').value = lang;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations(lang);
+            localStorage.setItem('adminLanguage', lang);
+        }
+
+        async function loadVersion() {
+            try {
+                const response = await fetch('./version.json');
+                const data = await response.json();
+                if (data.version) {
+                    document.getElementById('systemVersion').textContent = data.version;
+                }
+            } catch (error) {
+                console.error('Błąd ładowania wersji:', error);
+            }
+        }
+
+        async function loadStats() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'none';
+
+            try {
+                let configDomain = null;
+                try {
+                    const configResponse = await fetch('./config.php?action=get');
+                    const configData = await configResponse.json();
+                    if (configData.success) {
+                        configDomain = configData.config.settings.domain;
+                    }
+                } catch (e) {
+                    console.warn('Nie można pobrać konfiguracji:', e);
+                }
+                
+                let apiUrl = './cookie-consent-api.php?action=get_stats';
+                if (configDomain) {
+                    apiUrl += '&domain=' + encodeURIComponent(configDomain);
+                }
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+
+                if (data.success && data.stats) {
+                    displayStats(data.stats);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                } else {
+                    displayStats({
+                        total_consents: 0,
+                        consent_types: { all: 0, necessary: 0, custom: 0 },
+                        timeline: [],
+                        device_types: {},
+                        browsers: {},
+                        domains: {}
+                    });
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('dashboard').style.display = 'block';
+                    document.getElementById('error').style.display = 'block';
+                    const noDataMsg = translations[currentLang]?.dashboard?.noData || 'Brak danych statystycznych. Zgody będą zbierane po akceptacji przez użytkowników.';
+                    document.getElementById('error').textContent = noDataMsg;
+                }
+            } catch (error) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                const errorMsg = translations[currentLang]?.dashboard?.error || 'Błąd:';
+                const errorDetail = translations[currentLang]?.dashboard?.errorDetail || '(Sprawdź czy plik consent-storage.json istnieje)';
+                document.getElementById('error').textContent = errorMsg + ' ' + error.message + ' ' + errorDetail;
+            }
+        }
+
+        function displayStats(stats) {
+            const total = stats.total_consents;
+            const all = stats.consent_types.all || 0;
+            const necessary = stats.consent_types.necessary || 0;
+            const custom = stats.consent_types.custom || 0;
+
+            document.getElementById('totalConsents').textContent = total;
+            document.getElementById('allAccepted').textContent = all;
+            document.getElementById('allAcceptedPercent').textContent = total > 0 ? ((all / total) * 100).toFixed(1) + '%' : '0%';
+            document.getElementById('necessaryOnly').textContent = necessary;
+            document.getElementById('necessaryPercent').textContent = total > 0 ? ((necessary / total) * 100).toFixed(1) + '%' : '0%';
+            document.getElementById('custom').textContent = custom;
+            document.getElementById('customPercent').textContent = total > 0 ? ((custom / total) * 100).toFixed(1) + '%' : '0%';
+
+            createTimelineChart(stats.timeline);
+            createDevicesChart(stats.device_types);
+            createBrowsersChart(stats.browsers);
+            createDomainsChart(stats.domains);
+        }
+
+        function createTimelineChart(timeline) {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            
+            if (charts.timeline) {
+                charts.timeline.destroy();
+            }
+
+            if (!timeline || timeline.length === 0) {
+                const emptyLabels = [];
+                for (let i = 29; i >= 0; i--) {
+                    const date = new Date();
+                    date.setDate(date.getDate() - i);
+                    emptyLabels.push(date.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' }));
+                }
+                
+                charts.timeline = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: emptyLabels,
+                        datasets: [{
+                            label: 'Wszystkie',
+                            data: new Array(30).fill(0),
+                            borderColor: '#206bc4',
+                            backgroundColor: 'rgba(32, 107, 196, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+                return;
+            }
+
+            const labels = timeline.map(item => {
+                const dateStr = item.date || Object.keys(item).find(k => k !== 'all' && k !== 'necessary' && k !== 'custom' && k !== 'total');
+                if (dateStr) {
+                    const date = new Date(dateStr);
+                    return date.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+                }
+                return '';
+            }).filter(l => l);
+
+            charts.timeline = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Wszystkie',
+                            data: timeline.map(item => item.all || 0),
+                            borderColor: '#206bc4',
+                            backgroundColor: 'rgba(32, 107, 196, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Tylko niezbędne',
+                            data: timeline.map(item => item.necessary || 0),
+                            borderColor: '#2fb344',
+                            backgroundColor: 'rgba(47, 179, 68, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Niestandardowe',
+                            data: timeline.map(item => item.custom || 0),
+                            borderColor: '#f76707',
+                            backgroundColor: 'rgba(247, 103, 7, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top' }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createDevicesChart(devices) {
+            const ctx = document.getElementById('devicesChart').getContext('2d');
+            
+            if (charts.devices) {
+                charts.devices.destroy();
+            }
+
+            charts.devices = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(devices).map(k => k === 'mobile' ? 'Mobile' : 'Desktop'),
+                    datasets: [{
+                        data: Object.values(devices),
+                        backgroundColor: ['#206bc4', '#d63384']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function createBrowsersChart(browsers) {
+            const ctx = document.getElementById('browsersChart').getContext('2d');
+            
+            if (charts.browsers) {
+                charts.browsers.destroy();
+            }
+
+            charts.browsers = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(browsers),
+                    datasets: [{
+                        label: 'Liczba zgód',
+                        data: Object.values(browsers),
+                        backgroundColor: '#206bc4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function createDomainsChart(domains) {
+            const ctx = document.getElementById('domainsChart').getContext('2d');
+            
+            if (charts.domains) {
+                charts.domains.destroy();
+            }
+
+            const sortedDomains = Object.entries(domains)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            charts.domains = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedDomains.map(d => d[0]),
+                    datasets: [{
+                        label: 'Liczba zgód',
+                        data: sortedDomains.map(d => d[1]),
+                        backgroundColor: '#d63384'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        const savedLang = localStorage.getItem('adminLanguage') || 'pl';
+        loadTranslations(savedLang).then(() => {
+            loadStats();
+            loadVersion();
+        });
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link (na mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+        });
+
+        setInterval(loadStats, 60000);
+    </script>
+</body>
+</html>

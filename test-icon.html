@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Ikony Floating</title>
+</head>
+<body>
+    <h1>Test ikony floating</h1>
+    <p>Otwórz konsolę przeglądarki i sprawdź jaka ikona jest używana.</p>
+
+    <div style="margin: 20px 0;">
+        <button onclick="checkIcon()">Sprawdź aktualną ikonę</button>
+        <button onclick="changeIconToHeart()">Zmień na heart</button>
+        <button onclick="changeIconToHome()">Zmień na home</button>
+    </div>
+
+    <script>
+        function checkIcon() {
+            if (window.cookieConsent && window.cookieConsent.configManager) {
+                const iconType = window.cookieConsent.configManager.config.settings.floatingIconType;
+                console.log('Aktualny typ ikony:', iconType);
+                alert('Aktualny typ ikony: ' + iconType);
+            } else {
+                console.log('Cookie consent nie jest dostępny');
+                alert('Cookie consent nie jest dostępny');
+            }
+        }
+
+        async function changeIconToHeart() {
+            console.log('Zmieniam ikonę na heart...');
+
+            // Zapisz nową konfigurację
+            const response = await fetch('./config.php?action=save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    config: {
+                        settings: {
+                            floatingIconType: 'heart'
+                        },
+                        features: {},
+                        themes: {}
+                    }
+                })
+            });
+
+            const result = await response.json();
+            console.log('Odpowiedź z serwera:', result);
+
+            if (result.success) {
+                // Odśwież config w cookie banner
+                if (window.cookieConsent && window.cookieConsent.configManager) {
+                    await window.cookieConsent.configManager.loadConfig();
+                    window.cookieConsent.updateFloatingIcon();
+                    console.log('Ikona została zaktualizowana');
+                    alert('Ikona została zmieniona na heart!');
+                }
+            }
+        }
+
+        async function changeIconToHome() {
+            console.log('Zmieniam ikonę na home...');
+
+            // Zapisz nową konfigurację
+            const response = await fetch('./config.php?action=save', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    config: {
+                        settings: {
+                            floatingIconType: 'home'
+                        },
+                        features: {},
+                        themes: {}
+                    }
+                })
+            });
+
+            const result = await response.json();
+            console.log('Odpowiedź z serwera:', result);
+
+            if (result.success) {
+                // Odśwież config w cookie banner
+                if (window.cookieConsent && window.cookieConsent.configManager) {
+                    await window.cookieConsent.configManager.loadConfig();
+                    window.cookieConsent.updateFloatingIcon();
+                    console.log('Ikona została zaktualizowana');
+                    alert('Ikona została zmieniona na home!');
+                }
+            }
+        }
+    </script>
+
+    <script src="cookie-banner-enhanced.js"></script>
+</body>
+</html>

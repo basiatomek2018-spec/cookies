@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "last_update": "2024-12-02",
+  "components": {
+    "cookie_patterns": "1.0.0",
+    "translations": "1.0.0",
+    "core": "1.0.0"
+  }
+}
+

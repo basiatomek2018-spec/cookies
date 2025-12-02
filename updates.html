@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aktualizacje - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body { 
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--tblr-sidebar-width);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: calc(100vw - var(--tblr-sidebar-width));
+        }
+
+        /* Optymalizacja dla dużych ekranów */
+        @media (min-width: 1200px) {
+            .main-content {
+                max-width: calc(1200px + var(--tblr-sidebar-width));
+                margin-left: auto;
+                margin-right: auto;
+                padding: 3rem;
+            }
+
+            .page-header {
+                margin-bottom: 3rem;
+            }
+
+            .card {
+                margin-bottom: 2rem;
+            }
+
+            .version-card {
+                padding: 2rem;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .main-content {
+                max-width: calc(1400px + var(--tblr-sidebar-width));
+                padding: 4rem;
+            }
+
+            .page-header {
+                margin-bottom: 4rem;
+            }
+
+            .version-card {
+                padding: 2.5rem;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .main-content {
+                padding: 5rem;
+            }
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        /* Optymalizacja kart dla dużych ekranów */
+        @media (min-width: 1200px) {
+            .card {
+                margin-bottom: 2rem;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            }
+
+            .card-body {
+                padding: 2rem;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .card {
+                box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            }
+
+            .card-body {
+                padding: 2.5rem;
+            }
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--tblr-border-radius);
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.15s;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1a5aa0;
+        }
+        .version-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Optymalizacja layout'u kart wersji dla dużych ekranów */
+        @media (min-width: 768px) {
+            .version-info {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .version-info {
+                grid-template-columns: repeat(2, minmax(320px, 1fr));
+                gap: 2.5rem;
+                max-width: 800px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .version-info {
+                max-width: 900px;
+            }
+        }
+        .version-card {
+            padding: 1.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            background: #ffffff;
+        }
+        .version-card h3 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .version-card .version-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        .status-update {
+            background: rgba(var(--tblr-warning), 0.1);
+            color: var(--tblr-warning);
+        }
+        .status-uptodate {
+            background: rgba(var(--tblr-success), 0.1);
+            color: var(--tblr-success);
+        }
+        .components-list {
+            list-style: none;
+            padding: 0;
+        }
+        .components-list li {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Optymalizacja listy komponentów dla dużych ekranów */
+        @media (min-width: 1200px) {
+            .components-list li {
+                padding: 1rem 1.5rem;
+                transition: background-color 0.2s ease;
+            }
+
+            .components-list li:hover {
+                background-color: rgba(0,0,0,0.02);
+            }
+        }
+
+        @media (min-width: 1400px) {
+            .components-list li {
+                padding: 1.25rem 2rem;
+            }
+        }
+        .components-list li:last-child {
+            border-bottom: none;
+        }
+        .admin-footer {
+            margin-top: auto;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--tblr-border-color);
+            background: #ffffff;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .footer-left a {
+            color: var(--tblr-primary);
+            text-decoration: none;
+            margin: 0 0.25rem;
+        }
+        .footer-left a:hover {
+            text-decoration: underline;
+        }
+        .footer-right {
+            font-weight: 500;
+            color: var(--tblr-dark);
+        }
+        .form-select {
+            padding: 0.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            background: #ffffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item active" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-select" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <h1 data-i18n="updates.title" style="margin: 0;">Aktualizacje Systemu</h1>
+                <button class="btn btn-primary" onclick="checkUpdates()">
+                    <i class="ti ti-refresh"></i>
+                    <span data-i18n="updates.checkUpdates">Sprawdź aktualizacje</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="version-info">
+            <div class="version-card">
+                <h3 data-i18n="updates.currentVersion">Aktualna wersja:</h3>
+                <div class="version-value" id="currentVersion">-</div>
+            </div>
+            <div class="version-card">
+                <h3 data-i18n="updates.latestVersion">Najnowsza wersja:</h3>
+                <div class="version-value" id="latestVersion">-</div>
+                <div id="updateStatus"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;" data-i18n="updates.components">Komponenty:</h2>
+                <ul class="components-list" id="componentsList">
+                    <li>
+                        <span data-i18n="updates.cookiePatterns">Wzorce cookies</span>
+                        <span id="cookiePatternsVersion">-</span>
+                    </li>
+                    <li>
+                        <span data-i18n="updates.translations">Tłumaczenia</span>
+                        <span id="translationsVersion">-</span>
+                    </li>
+                    <li>
+                        <span data-i18n="updates.core">Główny kod</span>
+                        <span id="coreVersion">-</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="admin-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span data-i18n="footer.copyright">© 2024</span>
+                    <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+                    <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+                </div>
+                <div class="footer-right">
+                    <span data-i18n="footer.version">Wersja:</span>
+                    <span id="systemVersion">1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let translations = {};
+        let currentLang = 'pl';
+
+        async function loadTranslations(lang = 'pl') {
+            try {
+                const response = await fetch('./admin-languages.json');
+                const data = await response.json();
+                translations = data;
+                currentLang = lang;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Błąd ładowania tłumaczeń:', error);
+            }
+        }
+
+        function applyTranslations(lang) {
+            const langData = translations[lang] || translations['pl'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = langData;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            });
+            document.title = (langData.updates?.title || 'Aktualizacje') + ' - System Cookies';
+            document.getElementById('languageSwitcher').value = lang;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations(lang);
+            localStorage.setItem('adminLanguage', lang);
+        }
+
+        async function loadVersion() {
+            try {
+                const response = await fetch('./version.json');
+                const data = await response.json();
+                if (data.version) {
+                    document.getElementById('systemVersion').textContent = data.version;
+                    document.getElementById('currentVersion').textContent = data.version;
+                    if (data.components) {
+                        document.getElementById('cookiePatternsVersion').textContent = data.components.cookie_patterns || '-';
+                        document.getElementById('translationsVersion').textContent = data.components.translations || '-';
+                        document.getElementById('coreVersion').textContent = data.components.core || '-';
+                    }
+                }
+            } catch (error) {
+                console.error('Błąd ładowania wersji:', error);
+            }
+        }
+
+        async function checkUpdates() {
+            const statusDiv = document.getElementById('updateStatus');
+            statusDiv.innerHTML = '<span data-i18n="updates.checking">Sprawdzanie aktualizacji...</span>';
+            
+            try {
+                const response = await fetch('./update-checker.php');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('latestVersion').textContent = data.latest_version || data.current_version;
+                    
+                    if (data.update_available) {
+                        const updateMsg = translations[currentLang]?.updates?.updateAvailable || 'Dostępna aktualizacja';
+                        statusDiv.innerHTML = `<span class="status-badge status-update">${updateMsg}</span>`;
+                    } else {
+                        const upToDateMsg = translations[currentLang]?.updates?.upToDate || 'System jest aktualny';
+                        statusDiv.innerHTML = `<span class="status-badge status-uptodate">${upToDateMsg}</span>`;
+                    }
+                } else {
+                    const errorMsg = translations[currentLang]?.updates?.error || 'Błąd sprawdzania aktualizacji:';
+                    statusDiv.innerHTML = `<span style="color: var(--tblr-danger);">${errorMsg} ${data.error || ''}</span>`;
+                }
+            } catch (error) {
+                const errorMsg = translations[currentLang]?.updates?.error || 'Błąd sprawdzania aktualizacji:';
+                statusDiv.innerHTML = `<span style="color: var(--tblr-danger);">${errorMsg} ${error.message}</span>`;
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link (na mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+        });
+
+        const savedLang = localStorage.getItem('adminLanguage') || 'pl';
+        loadTranslations(savedLang).then(() => {
+            loadVersion();
+            checkUpdates();
+        });
+    </script>
+</body>
+</html>
+

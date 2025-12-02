@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edytor Motywów - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body { 
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--tblr-sidebar-width);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .admin-footer {
+            margin-top: auto;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--tblr-border-color);
+            background: #ffffff;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .footer-left a {
+            color: var(--tblr-primary);
+            text-decoration: none;
+            margin: 0 0.25rem;
+        }
+        .footer-left a:hover {
+            text-decoration: underline;
+        }
+        .footer-right {
+            font-weight: 500;
+            color: var(--tblr-dark);
+        }
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .theme-selection-screen {
+            max-width: 1200px;
+        }
+        .theme-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .theme-selection-card {
+            padding: 1.5rem;
+            border: 2px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            background: #ffffff;
+        }
+        .theme-selection-card:hover {
+            border-color: var(--tblr-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        .theme-selection-card.active {
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .theme-selection-card .theme-preview-colors {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        .theme-selection-card .color-bar {
+            flex: 1;
+            height: 3rem;
+            border-radius: var(--tblr-border-radius);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .theme-selection-card .theme-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--tblr-dark);
+            margin-bottom: 0.5rem;
+        }
+        .theme-selection-card .theme-description {
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .theme-editor-screen {
+            width: 100%;
+        }
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+        @media (max-width: 1200px) {
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            height: fit-content;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--tblr-dark);
+            margin-bottom: 0.5rem;
+        }
+        .color-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        input[type="color"] {
+            width: 3rem;
+            height: 2.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+        }
+        input[type="text"].form-control {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-family: monospace;
+            background: #ffffff;
+            color: var(--tblr-body-color);
+        }
+        input[type="text"].form-control:focus {
+            outline: none;
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .btn-primary:hover {
+            background: #1a5aa0;
+            border-color: #1a5aa0;
+        }
+        .btn-secondary {
+            background: var(--tblr-secondary);
+            color: white;
+            border-color: var(--tblr-secondary);
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #5a6268;
+        }
+        .btn-success {
+            background: var(--tblr-success);
+            color: white;
+            border-color: var(--tblr-success);
+        }
+        .btn-success:hover {
+            background: #28a03a;
+            border-color: #28a03a;
+            box-shadow: 0 2px 4px rgba(40, 160, 58, 0.3);
+        }
+        .btn-outline-secondary {
+            background: transparent;
+            color: var(--tblr-secondary);
+            border-color: var(--tblr-secondary);
+        }
+        .btn-outline-secondary:hover {
+            background: var(--tblr-secondary);
+            color: white;
+            border-color: var(--tblr-secondary);
+        }
+        .preview-banner {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            border: 1px solid #e1e5e9;
+            background: white;
+        }
+        .preview-banner .cookie-content {
+            width: 100%;
+        }
+        .preview-banner h3 {
+            margin-bottom: 4px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .preview-banner p {
+            margin-bottom: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .preview-buttons, .cookie-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .preview-btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .preview-btn-primary {
+            background: #1976d2;
+            color: white;
+        }
+        .preview-btn-outline {
+            background: transparent;
+            border: 1px solid #ddd;
+            color: #666;
+        }
+        .preview-banner .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .preview-banner .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .preview-banner .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        .preview-banner input:checked + .toggle-slider {
+            background-color: #1976d2;
+        }
+        .preview-banner input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+        }
+        .theme-list {
+            margin-top: 20px;
+        }
+        .theme-item {
+            padding: 12px;
+            border: 1px solid #e8ecf0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+        .theme-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        .theme-item.active {
+            border-color: #667eea;
+            background: #e8f0fe;
+            color: #667eea;
+            font-weight: 500;
+        }
+        .status-message {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 15px 0;
+            display: none;
+            font-size: 14px;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+        <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item active" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-select" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; flex: 1;">
+                    <h1 data-i18n="themeEditor.title" style="margin: 0;">Edytor Motywów</h1>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button class="btn btn-outline-secondary" onclick="exportTheme()" style="padding: 0.625rem 1.25rem; border-width: 1.5px;">
+                        <i class="ti ti-download"></i>
+                        <span data-i18n="themeEditor.export">Eksportuj</span>
+                    </button>
+                    <button class="btn btn-outline-secondary" onclick="importTheme()" style="padding: 0.625rem 1.25rem; border-width: 1.5px;">
+                        <i class="ti ti-upload"></i>
+                        <span data-i18n="themeEditor.import">Importuj</span>
+                    </button>
+                    <button class="btn btn-success" onclick="saveTheme()" style="padding: 0.625rem 1.25rem; font-weight: 600; box-shadow: 0 2px 4px rgba(40, 160, 58, 0.2);">
+                        <i class="ti ti-device-floppy"></i>
+                        <span data-i18n="themeEditor.save">Zapisz motyw</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ekran wyboru motywu -->
+        <div id="themeSelectionScreen" class="theme-selection-screen">
+            <div class="card">
+                <div class="card-body">
+                    <h2 style="margin-bottom: 1.5rem; font-size: 1.25rem; font-weight: 600; color: var(--tblr-dark);" data-i18n="themeEditor.selectTheme">Wybierz motyw do edycji</h2>
+                    <div class="theme-selection-grid" id="themeSelectionGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ekran edycji motywu -->
+        <div id="themeEditorScreen" class="theme-editor-screen" style="display: none;">
+        <div class="editor-grid">
+            <div class="card">
+                <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                    <h2 style="font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark);" id="editingThemeName" data-i18n="themeEditor.editing">Edycja motywu</h2>
+                    <button class="btn btn-secondary" onclick="backToSelection()" style="font-size: 0.875rem;">
+                        <i class="ti ti-arrow-left"></i>
+                        <span data-i18n="themeEditor.backToSelection">Wybierz inny motyw</span>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="themeEditor.themeName">Nazwa motywu:</label>
+                    <input type="text" id="themeName" placeholder="np. Mój motyw" class="form-control" style="width: 100%;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorPrimary">Kolor główny (Primary):</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorPrimary" value="#1976d2" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorPrimaryText" value="#1976d2" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorSecondary">Kolor drugorzędny (Secondary):</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorSecondary" value="#666666" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorSecondaryText" value="#666666" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorBackground">Tło banera (Background):</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorBackground" value="#ffffff" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorBackgroundText" value="#ffffff" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorText">Kolor tekstu (Text):</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorText" value="#1a1a1a" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorTextText" value="#1a1a1a" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorSettingsBg">Tło sekcji ustawień:</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorSettingsBg" value="#ffffff" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorSettingsBgText" value="#ffffff" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorSettingsText">Tekst sekcji ustawień:</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorSettingsText" value="#2d3748" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorSettingsTextText" value="#2d3748" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" data-i18n="themeEditor.colorFloatingIcon">Tło ikony floating:</label>
+                        <div class="color-input-group">
+                            <input type="color" id="colorFloatingIcon" value="#1976d2" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                            <input type="text" id="colorFloatingIconText" value="#1976d2" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="theme-list">
+
+                <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--tblr-border-color);">
+                    <button class="btn btn-secondary" onclick="resetToDefault()" style="width: 100%;">
+                        <i class="ti ti-refresh"></i>
+                        <span data-i18n="themeEditor.reset">Przywróć domyślne ustawienia motywu</span>
+                    </button>
+                </div>
+
+                <div id="statusMessage" class="status-message"></div>
+            </div>
+        </div>
+            <div class="card">
+                <div class="card-body">
+                    <h2 style="margin-bottom: 1.25rem; font-size: 1.125rem; font-weight: 600; color: var(--tblr-dark);" data-i18n="themeEditor.preview">Podgląd na żywo</h2>
+
+                    <!-- Baner przed rozwinięciem -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h3 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 0.75rem;" data-i18n="themeEditor.previewCompact">Baner przed rozwinięciem:</h3>
+                    <div id="previewBannerCompact" class="preview-banner" style="position: relative; width: 100%; max-width: 600px; margin: 0 auto;">
+                        <div class="cookie-content">
+                            <div class="cookie-header" style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                                <div class="cookie-icon" style="width: 28px; height: 28px; margin-top: 2px; flex-shrink: 0;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 28px; height: 28px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle><path d="M12 17.5c2.33 0 4.3-1.46 5.11-3.5H6.89c.81 2.04 2.78 3.5 5.11 3.5z"></path></svg>
+                                </div>
+                                <div class="cookie-text" style="flex: 1;">
+                                    <h3 style="margin: 0; font-size: 18px; font-weight: 600; margin-bottom: 4px;">Ustawienia plików cookies</h3>
+                                    <p style="margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.9;">Używamy plików cookies, aby poprawić Twój komfort przeglądania i analizować ruch na stronie.</p>
+                                </div>
+                            </div>
+                            <div class="cookie-buttons" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                <button class="preview-btn preview-btn-outline" onclick="toggleExpandedPreview()">Dostosuj ustawienia</button>
+                                <button class="preview-btn preview-btn-outline">Tylko niezbędne</button>
+                                <button class="preview-btn preview-btn-primary">Zaakceptuj wszystkie</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Baner po rozwinięciu -->
+                <div>
+                    <h3 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 0.75rem;" data-i18n="themeEditor.previewExpanded">Baner po rozwinięciu:</h3>
+                    <div id="previewBannerExpanded" class="preview-banner" style="display: none; position: relative; width: 100%; max-width: 600px; margin: 0 auto;">
+                        <div class="cookie-content">
+                            <div class="cookie-header" style="display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px;">
+                                <div class="cookie-icon" style="width: 28px; height: 28px; margin-top: 2px; flex-shrink: 0;">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 28px; height: 28px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"></circle><circle cx="15.5" cy="8.5" r="1.5" fill="currentColor"></circle><path d="M12 17.5c2.33 0 4.3-1.46 5.11-3.5H6.89c.81 2.04 2.78 3.5 5.11 3.5z"></path></svg>
+                                </div>
+                                <div class="cookie-text" style="flex: 1;">
+                                    <h3 style="margin: 0; font-size: 18px; font-weight: 600; margin-bottom: 4px;">Ustawienia plików cookies</h3>
+                                    <p style="margin: 0; font-size: 14px; line-height: 1.5; opacity: 0.9;">Używamy plików cookies, aby poprawić Twój komfort przeglądania i analizować ruch na stronie.</p>
+                                </div>
+                            </div>
+                            <div class="cookie-buttons" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+                                <button class="preview-btn preview-btn-outline" onclick="toggleExpandedPreview()">Dostosuj ustawienia</button>
+                                <button class="preview-btn preview-btn-outline">Tylko niezbędne</button>
+                                <button class="preview-btn preview-btn-primary">Zaakceptuj wszystkie</button>
+                            </div>
+                            <div class="cookie-settings" style="margin-top: 16px; padding: 20px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.1);">
+                                <div class="settings-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                                    <h4 style="margin: 0; font-size: 16px; font-weight: 600;">Dostosuj preferencje cookies</h4>
+                                    <button onclick="toggleExpandedPreview()" style="background: none; border: none; font-size: 18px; cursor: pointer; padding: 4px;">&times;</button>
+                                </div>
+                                <div class="cookie-categories" style="display: flex; flex-direction: column; gap: 12px;">
+                                    <div class="cookie-category" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                                        <div class="category-info" style="flex: 1;">
+                                            <h5 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 600;">Niezbędne cookies</h5>
+                                            <p style="margin: 0; font-size: 13px; line-height: 1.4; opacity: 0.9;">Wymagane do podstawowego funkcjonowania strony.</p>
+                                        </div>
+                                        <label class="toggle-switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                            <input type="checkbox" checked disabled style="opacity: 0; width: 0; height: 0;">
+                                            <span class="toggle-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #1976d2; transition: .3s; border-radius: 24px;"></span>
+                                        </label>
+                                    </div>
+                                    <div class="cookie-category" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                                        <div class="category-info" style="flex: 1;">
+                                            <h5 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 600;">Analityczne cookies</h5>
+                                            <p style="margin: 0; font-size: 13px; line-height: 1.4; opacity: 0.9;">Pomagają zrozumieć, jak użytkownicy korzystają ze strony.</p>
+                                        </div>
+                                        <label class="toggle-switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                            <input type="checkbox" style="opacity: 0; width: 0; height: 0;">
+                                            <span class="toggle-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 24px;"></span>
+                                        </label>
+                                    </div>
+                                    <div class="cookie-category" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px; background: rgba(0,0,0,0.05); border-radius: 6px;">
+                                        <div class="category-info" style="flex: 1;">
+                                            <h5 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 600;">Marketingowe cookies</h5>
+                                            <p style="margin: 0; font-size: 13px; line-height: 1.4; opacity: 0.9;">Używane do personalizacji reklam.</p>
+                                        </div>
+                                        <label class="toggle-switch" style="position: relative; display: inline-block; width: 44px; height: 24px;">
+                                            <input type="checkbox" style="opacity: 0; width: 0; height: 0;">
+                                            <span class="toggle-slider" style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 24px;"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="cookie-buttons" style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
+                                    <button class="preview-btn preview-btn-primary" style="margin-left: auto;">Zapisz ustawienia</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+            </div>
+        </div>
+        </div>
+        
+        <div class="admin-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span data-i18n="footer.copyright">© 2024</span>
+                    <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+                    <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+                </div>
+                <div class="footer-right">
+                    <span data-i18n="footer.version">Wersja:</span>
+                    <span id="systemVersion">1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentThemeKey = null;
+        let currentConfig = {};
+        let availableThemes = {};
+        let translations = {};
+        let currentLang = 'pl';
+
+        async function loadTranslations(lang = 'pl') {
+            try {
+                const response = await fetch('./admin-languages.json');
+                const data = await response.json();
+                translations = data;
+                currentLang = lang;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Błąd ładowania tłumaczeń:', error);
+            }
+        }
+
+        function applyTranslations(lang) {
+            const langData = translations[lang] || translations['pl'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = langData;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            });
+            document.title = (langData.themeEditor?.title || 'Edytor Motywów') + ' - System Cookies';
+            document.getElementById('languageSwitcher').value = lang;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations(lang);
+            localStorage.setItem('adminLanguage', lang);
+        }
+
+        async function loadVersion() {
+            try {
+                const response = await fetch('./version.json');
+                const data = await response.json();
+                if (data.version) {
+                    document.getElementById('systemVersion').textContent = data.version;
+                }
+            } catch (error) {
+                console.error('Błąd ładowania wersji:', error);
+            }
+        }
+
+        async function loadAvailableThemes() {
+            try {
+                const response = await fetch('./config.php?action=get');
+                const data = await response.json();
+                if (data.success) {
+                    currentConfig = data.config;
+                    availableThemes = data.available_options.themes;
+                    displayThemeSelection();
+                }
+            } catch (error) {
+                console.error('Błąd ładowania motywów:', error);
+            }
+        }
+
+        function displayThemeSelection() {
+            const grid = document.getElementById('themeSelectionGrid');
+            grid.innerHTML = '';
+
+            const themeColors = {
+                'default': { colors: ['#ffffff', '#1976d2', '#666666'], name: 'Domyślny', desc: 'Czysty, profesjonalny wygląd' },
+                'dark': { colors: ['#1a202c', '#60a5fa', '#ffffff'], name: 'Ciemny', desc: 'Ciemny motyw dla wygody oczu' },
+                'minimal': { colors: ['#ffffff', '#000000', '#000000'], name: 'Minimalistyczny', desc: 'Minimalistyczny design' },
+                'colorful': { colors: ['#667eea', '#764ba2', '#ffffff'], name: 'Kolorowy', desc: 'Żywe kolory i gradienty' },
+                'professional': { colors: ['#f0f7f2', '#2c5530', '#4a7c59'], name: 'Profesjonalny', desc: 'Biznesowy wygląd' },
+                'modern': { colors: ['#ffffff', '#805ad5', '#9f7aea'], name: 'Nowoczesny', desc: 'Nowoczesny design' },
+                'custom': { colors: ['#ffffff', '#667eea', '#764ba2'], name: 'Własny', desc: 'Twój własny motyw' }
+            };
+
+            for (const [themeKey, themeName] of Object.entries(availableThemes)) {
+                const theme = themeColors[themeKey] || themeColors['default'];
+                const card = document.createElement('div');
+                card.className = 'theme-selection-card';
+                card.innerHTML = `
+                    <div class="theme-name">${theme.name}</div>
+                    <div class="theme-preview-colors">
+                        ${theme.colors.map(c => `<div class="color-bar" style="background: ${c}"></div>`).join('')}
+                    </div>
+                    <div class="theme-description">${theme.desc}</div>
+                `;
+                card.onclick = () => selectThemeForEditing(themeKey);
+                grid.appendChild(card);
+            }
+            
+            // Dodaj kafelek "Własny" jeśli nie istnieje w availableThemes
+            if (!availableThemes['custom']) {
+                const customTheme = themeColors['custom'];
+                const card = document.createElement('div');
+                card.className = 'theme-selection-card';
+                card.innerHTML = `
+                    <div class="theme-name">${customTheme.name}</div>
+                    <div class="theme-preview-colors">
+                        ${customTheme.colors.map(c => `<div class="color-bar" style="background: ${c}"></div>`).join('')}
+                    </div>
+                    <div class="theme-description">${customTheme.desc}</div>
+                `;
+                card.onclick = () => selectThemeForEditing('custom');
+                grid.appendChild(card);
+            }
+        }
+
+        function selectThemeForEditing(themeKey) {
+            currentThemeKey = themeKey;
+            document.getElementById('themeSelectionScreen').style.display = 'none';
+            document.getElementById('themeEditorScreen').style.display = 'block';
+            
+            const themeNames = translations[currentLang]?.themes || {};
+            const editingLabel = translations[currentLang]?.themeEditor?.editing || 'Edycja:';
+            const themeName = themeNames[themeKey] || themeKey;
+            document.getElementById('editingThemeName').textContent = `${editingLabel} ${themeName}`;
+            loadTheme(themeKey);
+            setupColorInputs();
+        }
+
+        function backToSelection() {
+            document.getElementById('themeSelectionScreen').style.display = 'block';
+            document.getElementById('themeEditorScreen').style.display = 'none';
+            currentThemeKey = null;
+        }
+
+        function toggleExpandedPreview() {
+            const expanded = document.getElementById('previewBannerExpanded');
+            expanded.style.display = expanded.style.display === 'none' ? 'block' : 'none';
+            updatePreview();
+        }
+
+        function setupColorInputs() {
+            const colorInputs = ['Primary', 'Secondary', 'Background', 'Text', 'SettingsBg', 'SettingsText', 'FloatingIcon'];
+
+            colorInputs.forEach(color => {
+                const picker = document.getElementById(`color${color}`);
+                const text = document.getElementById(`color${color}Text`);
+
+                picker.addEventListener('input', (e) => {
+                    text.value = e.target.value;
+                    updatePreview();
+                });
+
+                text.addEventListener('input', (e) => {
+                    if (/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                        picker.value = e.target.value;
+                        updatePreview();
+                    }
+                });
+            });
+
+        }
+
+        function updatePreview() {
+            const bannerCompact = document.getElementById('previewBannerCompact');
+            const bannerExpanded = document.getElementById('previewBannerExpanded');
+            const primary = document.getElementById('colorPrimary').value;
+            const secondary = document.getElementById('colorSecondary').value;
+            const background = document.getElementById('colorBackground').value;
+            const text = document.getElementById('colorText').value;
+            const settingsBg = document.getElementById('colorSettingsBg').value;
+            const settingsText = document.getElementById('colorSettingsText').value;
+            const floatingIcon = document.getElementById('colorFloatingIcon').value;
+
+            // Baner przed rozwinięciem
+            if (bannerCompact) {
+                bannerCompact.style.background = background;
+                const cookieContent = bannerCompact.querySelector('.cookie-content');
+                if (cookieContent) {
+                    cookieContent.style.color = text;
+                }
+                const h3 = bannerCompact.querySelector('h3');
+                const p = bannerCompact.querySelector('p');
+                if (h3) h3.style.color = text;
+                if (p) p.style.color = text;
+                const btnPrimary = bannerCompact.querySelector('.preview-btn-primary');
+                const btnOutline = bannerCompact.querySelectorAll('.preview-btn-outline');
+                if (btnPrimary) {
+                    btnPrimary.style.background = primary;
+                    btnPrimary.style.color = 'white';
+                    btnPrimary.style.border = 'none';
+                }
+                btnOutline.forEach(btn => {
+                    btn.style.borderColor = primary;
+                    btn.style.color = primary;
+                    btn.style.background = 'transparent';
+                });
+            }
+
+            // Baner po rozwinięciu
+            if (bannerExpanded) {
+                bannerExpanded.style.background = background;
+                const cookieContent = bannerExpanded.querySelector('.cookie-content');
+                if (cookieContent) {
+                    cookieContent.style.color = text;
+                }
+                const h3 = bannerExpanded.querySelector('h3');
+                const p = bannerExpanded.querySelector('p');
+                if (h3) h3.style.color = text;
+                if (p) p.style.color = text;
+                
+                // Sekcja ustawień
+                const settingsSection = bannerExpanded.querySelector('.cookie-settings');
+                if (settingsSection) {
+                    settingsSection.style.background = settingsBg;
+                    settingsSection.style.color = settingsText;
+                    const h4 = settingsSection.querySelector('h4');
+                    const h5 = settingsSection.querySelectorAll('h5');
+                    const pSettings = settingsSection.querySelectorAll('p');
+                    if (h4) h4.style.color = settingsText;
+                    h5.forEach(el => el.style.color = settingsText);
+                    pSettings.forEach(el => el.style.color = settingsText);
+                    
+                    // Zaktualizuj toggle switches
+                    const toggles = settingsSection.querySelectorAll('.toggle-slider');
+                    toggles.forEach(toggle => {
+                        const checkbox = toggle.previousElementSibling;
+                        if (checkbox && checkbox.checked) {
+                            toggle.style.backgroundColor = primary;
+                        } else {
+                            toggle.style.backgroundColor = '#ccc';
+                        }
+                    });
+                }
+                
+                const btnPrimary = bannerExpanded.querySelector('.preview-btn-primary');
+                const btnOutline = bannerExpanded.querySelectorAll('.preview-btn-outline');
+                if (btnPrimary) {
+                    btnPrimary.style.background = primary;
+                    btnPrimary.style.color = 'white';
+                    btnPrimary.style.border = 'none';
+                }
+                btnOutline.forEach(btn => {
+                    btn.style.borderColor = primary;
+                    btn.style.color = primary;
+                    btn.style.background = 'transparent';
+                });
+            }
+        }
+
+        function selectTheme(themeKey) {
+            if (!currentThemeKey) {
+                selectThemeForEditing(themeKey);
+                return;
+            }
+            currentThemeKey = themeKey;
+            document.querySelectorAll('.theme-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            loadTheme(themeKey);
+        }
+
+        async function loadTheme(themeKey) {
+            try {
+                const response = await fetch('./config.php?action=get');
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentConfig = data.config;
+                    let theme = data.config.themes[themeKey];
+                    
+                    // Jeśli motyw nie istnieje (np. custom), użyj domyślnych wartości
+                    if (!theme || !theme.colors) {
+                        const defaultThemes = {
+                            'custom': {
+                                colors: {
+                                    primary: '#1976d2',
+                                    secondary: '#666',
+                                    background: '#ffffff',
+                                    text: '#1a1a1a',
+                                    settingsBackground: '#ffffff',
+                                    settingsText: '#2d3748',
+                                    floatingIconBg: '#1976d2'
+                                }
+                            },
+                            'default': {
+                                colors: {
+                                    primary: '#1976d2',
+                                    secondary: '#666',
+                                    background: '#ffffff',
+                                    text: '#1a1a1a'
+                                }
+                            },
+                            'dark': {
+                                colors: {
+                                    primary: '#60a5fa',
+                                    secondary: '#ffffff',
+                                    background: '#1a202c',
+                                    text: '#ffffff',
+                                    settingsBackground: '#2d3748',
+                                    settingsText: '#ffffff'
+                                }
+                            },
+                            'minimal': {
+                                colors: {
+                                    primary: '#000000',
+                                    secondary: '#000000',
+                                    background: '#ffffff',
+                                    text: '#000000'
+                                }
+                            },
+                            'colorful': {
+                                colors: {
+                                    primary: '#ffffff',
+                                    secondary: '#f0f0f0',
+                                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                    text: '#ffffff',
+                                    settingsBackground: 'linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%)',
+                                    settingsText: '#ffffff',
+                                    floatingIconBg: '#667eea'
+                                }
+                            },
+                            'professional': {
+                                colors: {
+                                    primary: '#2c5530',
+                                    secondary: '#4a7c59',
+                                    background: '#f0f7f2',
+                                    text: '#1a3d1f',
+                                    settingsBackground: '#ffffff',
+                                    settingsText: '#2d3748'
+                                }
+                            },
+                            'modern': {
+                                colors: {
+                                    primary: '#805ad5',
+                                    secondary: '#9f7aea',
+                                    background: '#ffffff',
+                                    text: '#1a202c',
+                                    settingsBackground: '#f7fafc',
+                                    settingsText: '#2d3748'
+                                }
+                            }
+                        };
+                        theme = defaultThemes[themeKey] || defaultThemes['custom'];
+                    }
+                    
+                    if (theme && theme.colors) {
+                        document.getElementById('colorPrimary').value = theme.colors.primary || '#1976d2';
+                        document.getElementById('colorPrimaryText').value = theme.colors.primary || '#1976d2';
+                        document.getElementById('colorSecondary').value = theme.colors.secondary || '#666666';
+                        document.getElementById('colorSecondaryText').value = theme.colors.secondary || '#666666';
+                        document.getElementById('colorBackground').value = theme.colors.background?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                        document.getElementById('colorBackgroundText').value = theme.colors.background || '#ffffff';
+                        document.getElementById('colorText').value = theme.colors.text || '#1a1a1a';
+                        document.getElementById('colorTextText').value = theme.colors.text || '#1a1a1a';
+                        document.getElementById('colorSettingsBg').value = theme.colors.settingsBackground?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                        document.getElementById('colorSettingsBgText').value = theme.colors.settingsBackground || '#ffffff';
+                        document.getElementById('colorSettingsText').value = theme.colors.settingsText || '#2d3748';
+                        document.getElementById('colorSettingsTextText').value = theme.colors.settingsText || '#2d3748';
+                        document.getElementById('colorFloatingIcon').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+                        document.getElementById('colorFloatingIconText').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+
+                        updatePreview();
+                    }
+                }
+            } catch (error) {
+                showStatus('Błąd ładowania motywu: ' + error.message, 'error');
+            }
+        }
+
+        async function saveTheme() {
+            const themeName = document.getElementById('themeName').value || currentThemeKey;
+            
+            const theme = {
+                bannerPosition: currentConfig.themes[currentThemeKey]?.bannerPosition || 'bottom-center',
+                animation: currentConfig.themes[currentThemeKey]?.animation || 'fade',
+                colors: {
+                    primary: document.getElementById('colorPrimary').value,
+                    secondary: document.getElementById('colorSecondary').value,
+                    background: document.getElementById('colorBackgroundText').value,
+                    text: document.getElementById('colorText').value,
+                    settingsBackground: document.getElementById('colorSettingsBgText').value,
+                    settingsText: document.getElementById('colorSettingsText').value,
+                    floatingIconBg: document.getElementById('colorFloatingIcon').value
+                }
+            };
+
+            try {
+                const response = await fetch('./config.php?action=save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        config: {
+                            ...currentConfig,
+                            themes: {
+                                ...currentConfig.themes,
+                                [currentThemeKey]: theme
+                            }
+                        }
+                    })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    const saveSuccess = translations[currentLang]?.themeEditor?.saveSuccess || 'Motyw zapisany pomyślnie!';
+                    showStatus(saveSuccess, 'success');
+                    currentConfig = result.config;
+                    if (currentThemeKey) {
+                        await loadTheme(currentThemeKey);
+                    }
+                } else {
+                    const saveError = translations[currentLang]?.themeEditor?.saveError || 'Błąd zapisu:';
+                    showStatus(saveError + ' ' + result.error, 'error');
+                }
+            } catch (error) {
+                const saveError = translations[currentLang]?.themeEditor?.saveError || 'Błąd zapisu:';
+                showStatus(saveError + ' ' + error.message, 'error');
+            }
+        }
+
+        async function resetToDefault() {
+            if (!confirm('Czy na pewno chcesz przywrócić domyślne ustawienia tego motywu? Wszystkie zmiany zostaną utracone.')) {
+                return;
+            }
+
+            const defaultThemes = {
+                'default': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#1976d2',
+                        secondary: '#666',
+                        background: '#ffffff',
+                        text: '#1a1a1a'
+                    }
+                },
+                'dark': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#60a5fa',
+                        secondary: '#ffffff',
+                        background: '#1a202c',
+                        text: '#ffffff',
+                        settingsBackground: '#2d3748',
+                        settingsText: '#ffffff'
+                    }
+                },
+                'minimal': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'slide',
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#000000',
+                        background: '#ffffff',
+                        text: '#000000'
+                    }
+                },
+                'colorful': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#ffffff',
+                        secondary: '#f0f0f0',
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        text: '#ffffff',
+                        settingsBackground: 'linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%)',
+                        settingsText: '#ffffff',
+                        floatingIconBg: '#667eea'
+                    }
+                },
+                'professional': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#2c5530',
+                        secondary: '#4a7c59',
+                        background: '#f0f7f2',
+                        text: '#1a3d1f',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#2d3748'
+                    }
+                },
+                'modern': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'slide',
+                    colors: {
+                        primary: '#805ad5',
+                        secondary: '#9f7aea',
+                        background: '#ffffff',
+                        text: '#1a202c',
+                        settingsBackground: '#f7fafc',
+                        settingsText: '#2d3748'
+                    }
+                },
+                'custom': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#1976d2',
+                        secondary: '#666',
+                        background: '#ffffff',
+                        text: '#1a1a1a',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#2d3748',
+                        floatingIconBg: '#1976d2'
+                    }
+                }
+            };
+
+            const defaultTheme = defaultThemes[currentThemeKey] || defaultThemes['default'];
+            
+            document.getElementById('colorPrimary').value = defaultTheme.colors.primary || '#1976d2';
+            document.getElementById('colorPrimaryText').value = defaultTheme.colors.primary || '#1976d2';
+            document.getElementById('colorSecondary').value = defaultTheme.colors.secondary || '#666666';
+            document.getElementById('colorSecondaryText').value = defaultTheme.colors.secondary || '#666666';
+            document.getElementById('colorBackground').value = defaultTheme.colors.background?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+            document.getElementById('colorBackgroundText').value = defaultTheme.colors.background || '#ffffff';
+            document.getElementById('colorText').value = defaultTheme.colors.text || '#1a1a1a';
+            document.getElementById('colorTextText').value = defaultTheme.colors.text || '#1a1a1a';
+            document.getElementById('colorSettingsBg').value = defaultTheme.colors.settingsBackground?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+            document.getElementById('colorSettingsBgText').value = defaultTheme.colors.settingsBackground || '#ffffff';
+            document.getElementById('colorSettingsText').value = defaultTheme.colors.settingsText || '#2d3748';
+            document.getElementById('colorSettingsTextText').value = defaultTheme.colors.settingsText || '#2d3748';
+            document.getElementById('colorFloatingIcon').value = defaultTheme.colors.floatingIconBg || defaultTheme.colors.primary || '#1976d2';
+            document.getElementById('colorFloatingIconText').value = defaultTheme.colors.floatingIconBg || defaultTheme.colors.primary || '#1976d2';
+            
+            updatePreview();
+            const resetSuccess = translations[currentLang]?.themeEditor?.resetSuccess || 'Przywrócono domyślne ustawienia motywu';
+            showStatus(resetSuccess, 'success');
+        }
+
+        function exportTheme() {
+            const theme = {
+                name: document.getElementById('themeName').value || currentThemeKey,
+                colors: {
+                    primary: document.getElementById('colorPrimary').value,
+                    secondary: document.getElementById('colorSecondary').value,
+                    background: document.getElementById('colorBackgroundText').value,
+                    text: document.getElementById('colorText').value,
+                    settingsBackground: document.getElementById('colorSettingsBgText').value,
+                    settingsText: document.getElementById('colorSettingsText').value,
+                    floatingIconBg: document.getElementById('colorFloatingIcon').value
+                }
+            };
+
+            const dataStr = JSON.stringify(theme, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `theme-${theme.name}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importTheme() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const theme = JSON.parse(e.target.result);
+                            if (theme.colors) {
+                                document.getElementById('themeName').value = theme.name || 'imported';
+                                document.getElementById('colorPrimary').value = theme.colors.primary || '#1976d2';
+                                document.getElementById('colorPrimaryText').value = theme.colors.primary || '#1976d2';
+                                document.getElementById('colorSecondary').value = theme.colors.secondary || '#666666';
+                                document.getElementById('colorSecondaryText').value = theme.colors.secondary || '#666666';
+                                document.getElementById('colorBackground').value = theme.colors.background?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                                document.getElementById('colorBackgroundText').value = theme.colors.background || '#ffffff';
+                                document.getElementById('colorText').value = theme.colors.text || '#1a1a1a';
+                                document.getElementById('colorTextText').value = theme.colors.text || '#1a1a1a';
+                                document.getElementById('colorSettingsBg').value = theme.colors.settingsBackground?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                                document.getElementById('colorSettingsBgText').value = theme.colors.settingsBackground || '#ffffff';
+                                document.getElementById('colorSettingsText').value = theme.colors.settingsText || '#2d3748';
+                                document.getElementById('colorSettingsTextText').value = theme.colors.settingsText || '#2d3748';
+                                document.getElementById('colorFloatingIcon').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+                                document.getElementById('colorFloatingIconText').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+
+                                updatePreview();
+                                showStatus('Motyw zaimportowany!', 'success');
+                            }
+                        } catch (error) {
+                            showStatus('Błąd importu: ' + error.message, 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('statusMessage');
+            status.textContent = message;
+            status.className = `alert alert-${type === 'success' ? 'success' : 'danger'}`;
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 5000);
+        }
+
+        async function resetToDefault() {
+            const confirmMsg = translations[currentLang]?.themeEditor?.resetConfirm || 'Czy na pewno chcesz przywrócić domyślne ustawienia tego motywu? Wszystkie zmiany zostaną utracone.';
+            if (!confirm(confirmMsg)) {
+                return;
+            }
+
+            const defaultThemes = {
+                'default': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#1976d2',
+                        secondary: '#666',
+                        background: '#ffffff',
+                        text: '#1a1a1a',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#2d3748',
+                        floatingIconBg: '#1976d2'
+                    }
+                },
+                'dark': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#60a5fa',
+                        secondary: '#ffffff',
+                        background: '#1a202c',
+                        text: '#ffffff',
+                        settingsBackground: '#2d3748',
+                        settingsText: '#ffffff',
+                        floatingIconBg: '#60a5fa'
+                    }
+                },
+                'minimal': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#000000',
+                        background: '#ffffff',
+                        text: '#000000',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#000000',
+                        floatingIconBg: '#000000'
+                    }
+                },
+                'colorful': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#ffffff',
+                        secondary: '#f0f0f0',
+                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                        text: '#ffffff',
+                        settingsBackground: 'linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%)',
+                        settingsText: '#ffffff',
+                        floatingIconBg: '#667eea'
+                    }
+                },
+                'professional': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#2c5530',
+                        secondary: '#4a7c59',
+                        background: '#f0f7f2',
+                        text: '#1a3d1f',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#2d3748',
+                        floatingIconBg: '#2c5530'
+                    }
+                },
+                'modern': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#805ad5',
+                        secondary: '#9f7aea',
+                        background: '#ffffff',
+                        text: '#1a202c',
+                        settingsBackground: '#f7fafc',
+                        settingsText: '#2d3748',
+                        floatingIconBg: '#805ad5'
+                    }
+                },
+                'custom': {
+                    bannerPosition: 'bottom-center',
+                    animation: 'fade',
+                    colors: {
+                        primary: '#1976d2',
+                        secondary: '#666',
+                        background: '#ffffff',
+                        text: '#1a1a1a',
+                        settingsBackground: '#ffffff',
+                        settingsText: '#2d3748',
+                        floatingIconBg: '#1976d2'
+                    }
+                }
+            };
+
+            if (currentThemeKey && defaultThemes[currentThemeKey]) {
+                const theme = defaultThemes[currentThemeKey];
+                document.getElementById('colorPrimary').value = theme.colors.primary || '#1976d2';
+                document.getElementById('colorPrimaryText').value = theme.colors.primary || '#1976d2';
+                document.getElementById('colorSecondary').value = theme.colors.secondary || '#666666';
+                document.getElementById('colorSecondaryText').value = theme.colors.secondary || '#666666';
+                document.getElementById('colorBackground').value = theme.colors.background?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                document.getElementById('colorBackgroundText').value = theme.colors.background || '#ffffff';
+                document.getElementById('colorText').value = theme.colors.text || '#1a1a1a';
+                document.getElementById('colorTextText').value = theme.colors.text || '#1a1a1a';
+                document.getElementById('colorSettingsBg').value = theme.colors.settingsBackground?.replace('linear-gradient', '').match(/#[0-9A-F]{6}/i)?.[0] || '#ffffff';
+                document.getElementById('colorSettingsBgText').value = theme.colors.settingsBackground || '#ffffff';
+                document.getElementById('colorSettingsText').value = theme.colors.settingsText || '#2d3748';
+                document.getElementById('colorSettingsTextText').value = theme.colors.settingsText || '#2d3748';
+                document.getElementById('colorFloatingIcon').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+                document.getElementById('colorFloatingIconText').value = theme.colors.floatingIconBg || theme.colors.primary || '#1976d2';
+                
+                updatePreview();
+                const resetSuccess = translations[currentLang]?.themeEditor?.resetSuccess || 'Przywrócono domyślne ustawienia motywu';
+                showStatus(resetSuccess, 'success');
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link (na mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+        });
+
+        // Start - pokaż wybór motywu
+        const savedLang = localStorage.getItem('adminLanguage') || 'pl';
+        loadTranslations(savedLang).then(() => {
+            loadAvailableThemes();
+            loadVersion();
+        });
+    </script>
+</body>
+</html>

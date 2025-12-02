@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test kolorów motywu - Cookie Banner</title>
+    <style>
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        .color-display { display: inline-block; margin: 5px; padding: 10px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>Test kolorów motywu Cookie Banner</h1>
+
+    <div class="test-section">
+        <h2>Obecna konfiguracja motywu</h2>
+        <div id="themeInfo">Ładowanie...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test przycisków</h2>
+        <button id="showBannerBtn">Pokaż baner cookie</button>
+        <button id="hideBannerBtn">Ukryj baner cookie</button>
+        <button id="reloadConfigBtn">Przeładuj konfigurację</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Informacje o kolorach</h2>
+        <p>Jeśli kolory z theme-editor.html są poprawnie stosowane, baner cookie powinien używać kolorów zdefiniowanych w konfiguracji zamiast domyślnych.</p>
+        <p>Sprawdź czy:</p>
+        <ul>
+            <li>Kolor główny (Primary) jest stosowany do przycisków "Zaakceptuj wszystkie"</li>
+            <li>Kolor drugorzędny (Secondary) jest stosowany do przycisków outline</li>
+            <li>Tło banera używa koloru Background</li>
+            <li>Tekst banera używa koloru Text</li>
+            <li>Sekcja ustawień używa SettingsBg i SettingsText</li>
+            <li>Ikona floating używa FloatingIconBg</li>
+        </ul>
+    </div>
+
+    <!-- Ładowanie skryptów cookie banner -->
+    <script src="./cookie-banner-enhanced.js"></script>
+
+    <script>
+        // Funkcje testowe
+        document.getElementById('showBannerBtn').onclick = function() {
+            if (window.cookieConsent) {
+                window.cookieConsent.showBanner();
+            }
+        };
+
+        document.getElementById('hideBannerBtn').onclick = function() {
+            if (window.cookieConsent) {
+                window.cookieConsent.hideBanner();
+            }
+        };
+
+        document.getElementById('reloadConfigBtn').onclick = function() {
+            location.reload();
+        };
+
+        // Wyświetl informacje o konfiguracji
+        async function loadThemeInfo() {
+            try {
+                const response = await fetch('./config.php?action=get');
+                const data = await response.json();
+
+                if (data.success) {
+                    const theme = data.config.settings.defaultTheme || 'default';
+                    const themeColors = data.config.themes[theme]?.colors || {};
+
+                    let html = `<p><strong>Aktualny motyw:</strong> ${theme}</p>`;
+                    html += '<p><strong>Kolory:</strong></p><div>';
+
+                    Object.entries(themeColors).forEach(([key, value]) => {
+                        html += `<div class="color-display" style="background: ${value}; color: ${key.includes('Text') || key === 'text' ? 'black' : 'white'}">${key}: ${value}</div>`;
+                    });
+
+                    html += '</div>';
+                    document.getElementById('themeInfo').innerHTML = html;
+                }
+            } catch (error) {
+                document.getElementById('themeInfo').innerHTML = '<p>Błąd ładowania konfiguracji: ' + error.message + '</p>';
+            }
+        }
+
+        // Załaduj informacje przy starcie
+        loadThemeInfo();
+    </script>
+</body>
+</html>

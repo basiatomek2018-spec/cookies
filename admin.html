@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administracyjny - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body { 
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--tblr-sidebar-width);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .admin-footer {
+            margin-top: auto;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--tblr-border-color);
+            background: #ffffff;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .footer-left a {
+            color: var(--tblr-primary);
+            text-decoration: none;
+            margin: 0 0.25rem;
+        }
+        .footer-left a:hover {
+            text-decoration: underline;
+        }
+        .footer-right {
+            font-weight: 500;
+            color: var(--tblr-dark);
+        }
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin-bottom: 0.5rem;
+        }
+        .page-header p {
+            color: #8c9aaf;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .section { display: none; }
+        .section.active { display: block; }
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--tblr-dark);
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            transition: all 0.15s;
+            background: #ffffff;
+            color: var(--tblr-body-color);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .form-select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            background: #ffffff;
+            color: var(--tblr-body-color);
+        }
+        .form-select:focus {
+            outline: none;
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: var(--tblr-border-radius);
+            transition: background 0.15s;
+        }
+        .form-check:hover {
+            background: var(--tblr-light);
+        }
+        .form-check-input {
+            width: 1.125rem;
+            height: 1.125rem;
+            cursor: pointer;
+            margin: 0;
+        }
+        .form-check-label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 400;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .btn-primary:hover {
+            background: #1a5aa0;
+            border-color: #1a5aa0;
+        }
+        .btn-success {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .btn-success:hover {
+            background: #1a5aa0;
+            border-color: #1a5aa0;
+        }
+        /* Toggle switch styles for admin */
+        .admin-toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            margin-right: 0.5rem;
+        }
+        .admin-toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .admin-toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 24px;
+        }
+        .admin-toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .admin-toggle-slider {
+            background-color: var(--tblr-primary) !important;
+        }
+        input:checked + .admin-toggle-slider:before {
+            transform: translateX(20px) !important;
+        }
+        /* 3 column layout */
+        .three-column-layout {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        @media (max-width: 1400px) {
+            .three-column-layout {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .three-column-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* 4 column layout for appearance */
+        .four-column-layout {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        @media (max-width: 1400px) {
+            .four-column-layout {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        @media (max-width: 1024px) {
+            .four-column-layout {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .four-column-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        .icon-preview-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .icon-preview-item:hover {
+            background: var(--tblr-light);
+        }
+        .icon-preview-item.active .icon-preview-circle {
+            border: 3px solid var(--tblr-primary);
+            box-shadow: 0 0 0 0.3rem rgba(var(--tblr-primary-rgb), 0.25), 0 4px 8px rgba(var(--tblr-primary-rgb), 0.15);
+            transform: scale(1.1);
+            background: linear-gradient(135deg, var(--tblr-primary), rgba(var(--tblr-primary-rgb), 0.8)) !important;
+        }
+
+        .icon-preview-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .icon-preview-item.active::after {
+            content: "✓";
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--tblr-primary);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .icon-preview-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--tblr-border-color);
+            transition: all 0.15s;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .icon-preview-circle svg {
+            display: block;
+            margin: 0 auto;
+        }
+        .btn-secondary {
+            background: var(--tblr-secondary);
+            color: white;
+            border-color: var(--tblr-secondary);
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #5a6268;
+        }
+        .theme-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .theme-card {
+            padding: 1rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            background: #ffffff;
+        }
+        .theme-card:hover {
+            border-color: var(--tblr-primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .theme-card.active {
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .theme-card-title {
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--tblr-dark);
+        }
+        .theme-colors {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .color-dot {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            border: 1px solid var(--tblr-border-color);
+        }
+        .color-input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        input[type="color"] {
+            width: 3rem;
+            height: 2.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+        }
+        input[type="range"] {
+            flex: 1;
+            height: 0.375rem;
+            border-radius: 0.25rem;
+            background: var(--tblr-border-color);
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 1rem;
+            height: 1rem;
+            background: var(--tblr-primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        input[type="number"] {
+            width: 5rem;
+            padding: 0.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: var(--tblr-border-radius);
+            margin: 1rem 0;
+            display: none;
+            font-size: 0.875rem;
+        }
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        .alert-danger {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        .preview-area {
+            background: var(--tblr-light);
+            padding: 1.5rem;
+            border-radius: var(--tblr-border-radius);
+            margin-top: 1rem;
+        }
+        .preview-area pre {
+            background: #ffffff;
+            padding: 1rem;
+            border-radius: var(--tblr-border-radius);
+            overflow-x: auto;
+            font-size: 0.8125rem;
+            line-height: 1.6;
+            border: 1px solid var(--tblr-border-color);
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item active" data-section="general" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" data-section="appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Podgląd</div>
+            <div class="nav-item" data-section="preview">
+                <i class="ti ti-eye"></i>
+                <span data-i18n="nav.configPreview">Konfiguracja</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <div style="flex: 1;">
+                    <h1 data-i18n="title">Panel Administracyjny</h1>
+                    <p data-i18n="subtitle">Zarządzaj ustawieniami systemu cookies</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-select" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <!-- Sekcja główna - połączona z funkcjami w 3 kolumnach -->
+                <div class="section active" id="general">
+                    <div class="card-header" style="border: none; padding: 0 0 1rem 0; margin-bottom: 1.5rem;" data-i18n="sections.mainSettings">Ustawienia główne i funkcje</div>
+                    <div class="three-column-layout">
+                        <!-- Kolumna 1: Ustawienia podstawowe -->
+                        <div>
+                            <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;">Ustawienia podstawowe</h4>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.domain">Domena cookies:</label>
+                                <input type="text" class="form-control" id="domain" placeholder=".example.com" style="max-width: 100%;">
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.defaultLanguage">Domyślny język:</label>
+                                <select class="form-select" id="defaultLanguage" style="max-width: 100%;"></select>
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.bannerPosition">Pozycja banera:</label>
+                                <select class="form-select" id="bannerPosition" style="max-width: 100%;"></select>
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.animation">Animacja:</label>
+                                <select class="form-select" id="animation" style="max-width: 100%;"></select>
+                            </div>
+                            
+                            <!-- Języki banera - widoczne tylko gdy przełącznik jest włączony -->
+                            <div id="bannerLanguagesSection" style="margin-bottom: 1.5rem; display: none;">
+                                <label class="form-label" data-i18n="labels.bannerLanguages">Języki na banerze:</label>
+                                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem;">
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="pl" id="lang-pl" checked>
+                                        <label class="form-check-label" for="lang-pl">🇵🇱 Polski</label>
+                                    </div>
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="en" id="lang-en" checked>
+                                        <label class="form-check-label" for="lang-en">🇬🇧 English</label>
+                                    </div>
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="de" id="lang-de" checked>
+                                        <label class="form-check-label" for="lang-de">🇩🇪 Deutsch</label>
+                                    </div>
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="ru" id="lang-ru" checked>
+                                        <label class="form-check-label" for="lang-ru">🇷🇺 Русский</label>
+                                    </div>
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="it" id="lang-it" checked>
+                                        <label class="form-check-label" for="lang-it">🇮🇹 Italiano</label>
+                                    </div>
+                                    <div class="form-check" style="margin: 0;">
+                                        <input type="checkbox" class="form-check-input banner-lang" value="es" id="lang-es" checked>
+                                        <label class="form-check-label" for="lang-es">🇪🇸 Español</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Kolumna 2: Funkcje systemu -->
+                        <div>
+                            <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;" data-i18n="sections.features">Funkcje systemu</h4>
+                            <div class="form-check">
+                                <label class="toggle-switch admin-toggle-switch">
+                                    <input type="checkbox" id="floatingIcon">
+                                    <span class="toggle-slider admin-toggle-slider"></span>
+                                </label>
+                                <label class="form-check-label" for="floatingIcon" data-i18n="labels.floatingIcon">Ikona floating po zamknięciu</label>
+                            </div>
+                            <div class="form-check">
+                                <label class="toggle-switch admin-toggle-switch">
+                                    <input type="checkbox" id="autoScan">
+                                    <span class="toggle-slider admin-toggle-slider"></span>
+                                </label>
+                                <label class="form-check-label" for="autoScan" data-i18n="labels.autoScan">Automatyczne skanowanie cookies</label>
+                            </div>
+                            <div class="form-check">
+                                <label class="toggle-switch admin-toggle-switch">
+                                    <input type="checkbox" id="notifications">
+                                    <span class="toggle-slider admin-toggle-slider"></span>
+                                </label>
+                                <label class="form-check-label" for="notifications" data-i18n="labels.notifications">Powiadomienia</label>
+                            </div>
+                            <div class="form-check">
+                                <label class="toggle-switch admin-toggle-switch">
+                                    <input type="checkbox" id="cookieList">
+                                    <span class="toggle-slider admin-toggle-slider"></span>
+                                </label>
+                                <label class="form-check-label" for="cookieList" data-i18n="labels.cookieList">Lista wykrytych cookies</label>
+                            </div>
+                            <div class="form-check">
+                                <label class="toggle-switch admin-toggle-switch">
+                                    <input type="checkbox" id="languageSwitch">
+                                    <span class="toggle-slider admin-toggle-slider"></span>
+                                </label>
+                                <label class="form-check-label" for="languageSwitch">Wybór języka na banerze cookies</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Kolumna 3: Ustawienia zaawansowane -->
+                        <div>
+                            <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;" data-i18n="sections.advanced">Ustawienia zaawansowane</h4>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.expiryDays">Czas wygaśnięcia (dni):</label>
+                                <input type="number" class="form-control" id="expiryDays" min="30" max="730" style="max-width: 100%;">
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.autoShowDelay">Opóźnienie pokazania banera (ms):</label>
+                                <input type="number" class="form-control" id="autoShowDelay" min="0" max="10000" style="max-width: 100%;">
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.rescanInterval">Interwał skanowania (ms):</label>
+                                <input type="number" class="form-control" id="rescanInterval" min="1000" max="60000" style="max-width: 100%;">
+                            </div>
+                            <div style="margin-bottom: 1.5rem;">
+                                <label class="form-label" data-i18n="labels.waitForUpdate">Wait for update (ms):</label>
+                                <input type="number" class="form-control" id="waitForUpdate" min="100" max="5000" style="max-width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekcja wyglądu -->
+                <div class="section" id="appearance">
+                    <div class="card-header" style="border: none; padding: 0 0 1rem 0; margin-bottom: 1.5rem;" data-i18n="sections.appearance">Wygląd i styl</div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label class="form-label" data-i18n="labels.theme">Motyw:</label>
+                        <div class="theme-preview" id="themePreview"></div>
+                    </div>
+                    
+                    <!-- Elementy od pozycji ikony floating w układzie 4-kolumnowym -->
+                    <div class="four-column-layout" style="margin-top: 1.5rem;">
+                        <div>
+                            <label class="form-label" data-i18n="labels.floatingIconPosition">Pozycja ikony floating:</label>
+                            <select class="form-select" id="floatingIconPosition" style="max-width: 100%;"></select>
+                        </div>
+                        <div>
+                            <label class="form-label" data-i18n="labels.offsetXDesktop">Odstęp X - Desktop (px):</label>
+                            <div class="color-input-group">
+                                <input type="range" id="floatingIconOffsetX" min="0" max="100" value="20">
+                                <input type="number" id="floatingIconOffsetXValue" min="0" max="100" value="20" style="width: 4rem;">
+                                <span style="color: #8c9aaf; font-size: 0.875rem;">px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" data-i18n="labels.offsetYDesktop">Odstęp Y - Desktop (px):</label>
+                            <div class="color-input-group">
+                                <input type="range" id="floatingIconOffsetY" min="0" max="100" value="20">
+                                <input type="number" id="floatingIconOffsetYValue" min="0" max="100" value="20" style="width: 4rem;">
+                                <span style="color: #8c9aaf; font-size: 0.875rem;">px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" data-i18n="labels.offsetXMobile">Odstęp X - Mobile (px):</label>
+                            <div class="color-input-group">
+                                <input type="range" id="floatingIconOffsetXMobile" min="0" max="100" value="15">
+                                <input type="number" id="floatingIconOffsetXMobileValue" min="0" max="100" value="15" style="width: 4rem;">
+                                <span style="color: #8c9aaf; font-size: 0.875rem;">px</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" data-i18n="labels.offsetYMobile">Odstęp Y - Mobile (px):</label>
+                            <div class="color-input-group">
+                                <input type="range" id="floatingIconOffsetYMobile" min="0" max="100" value="15">
+                                <input type="number" id="floatingIconOffsetYMobileValue" min="0" max="100" value="15" style="width: 4rem;">
+                                <span style="color: #8c9aaf; font-size: 0.875rem;">px</span>
+                            </div>
+                        </div>
+                        <div style="grid-column: span 3;">
+                            <label class="form-label" data-i18n="labels.floatingIconType">Typ ikony floating:</label>
+                            <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 0.25rem; margin-top: 0.5rem;">
+                                <!-- 12 ikon związanych z tematyką ciasteczek -->
+                                <div class="icon-preview-item" data-icon="cookie" onclick="selectFloatingIcon('cookie')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"></path><circle cx="8.5" cy="8.5" r="1.5" fill="white"></circle><circle cx="15.5" cy="8.5" r="1.5" fill="white"></circle><path d="M12 17.5c2.33 0 4.3-1.46 5.11-3.5H6.89c.81 2.04 2.78 3.5 5.11 3.5z"></path></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">🍪 Cookie</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="home" onclick="selectFloatingIcon('home')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">🏠 Home</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="cup" onclick="selectFloatingIcon('cup')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">☕ Cup</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="heart" onclick="selectFloatingIcon('heart')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">❤️ Heart</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="star" onclick="selectFloatingIcon('star')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">⭐ Star</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="check-circle" onclick="selectFloatingIcon('check-circle')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">✅ Check</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="info" onclick="selectFloatingIcon('info')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">ℹ️ Info</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="bell" onclick="selectFloatingIcon('bell')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">🔔 Bell</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="settings" onclick="selectFloatingIcon('settings')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v6m0 6v6M5.64 5.64l4.24 4.24m4.24 4.24l4.24 4.24M1 12h6m6 0h6M5.64 18.36l4.24-4.24m4.24-4.24l4.24-4.24"></path></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">⚙️ Settings</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="shield" onclick="selectFloatingIcon('shield')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">🛡️ Shield</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="eye" onclick="selectFloatingIcon('eye')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary);">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 24px; height: 24px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">👁️ Eye</span>
+                                </div>
+                                <div class="icon-preview-item" data-icon="custom" onclick="selectFloatingIcon('custom')">
+                                    <div class="icon-preview-circle" style="background: var(--tblr-primary); display: flex; align-items: center; justify-content: center;">
+                                        <span style="font-size: 16px; color: white;">🎨</span>
+                                    </div>
+                                    <span style="font-size: 0.75rem; text-align: center; margin-top: 0.25rem;">🎨 Custom</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="floatingIconType" value="cookie">
+
+                            <!-- Custom floating icon settings -->
+                            <div id="customIconSettings" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--tblr-border-color); display: none;">
+                                <h5 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;">Własna ikona floating</h5>
+
+                                <div style="margin-bottom: 1rem;">
+                                    <label class="form-label">Ścieżka do obrazka ikony:</label>
+                                    <input type="text" id="floatingIconImage" class="form-control" placeholder="https://example.com/icon.png lub /images/icon.png" style="width: 100%;">
+                                    <small style="color: #6c757d; font-size: 0.75rem;">Podaj pełną ścieżkę do obrazka (PNG, JPG, SVG, etc.)</small>
+                                </div>
+
+                                <div>
+                                    <label class="form-label">Kod SVG ikony:</label>
+                                    <textarea id="floatingIconSVG" class="form-control" placeholder="<svg>...</svg>" rows="3" style="width: 100%; font-family: monospace;"></textarea>
+                                    <small style="color: #6c757d; font-size: 0.75rem;">Wklej kod SVG ikony (bez tagów &lt;svg&gt; jeśli są już w polu obrazka)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Przyciemnienie i rozmazanie w układzie 4-kolumnowym -->
+                    <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--tblr-border-color);">
+                        <h4 style="font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark); margin-bottom: 1rem;" data-i18n="labels.backdrop">Przyciemnienie i rozmazanie</h4>
+                        <div class="four-column-layout">
+                            <div>
+                                <div class="form-check" style="margin-bottom: 1rem;">
+                                    <label class="toggle-switch admin-toggle-switch">
+                                        <input type="checkbox" id="backdropEnabled">
+                                        <span class="toggle-slider admin-toggle-slider"></span>
+                                    </label>
+                                    <label class="form-check-label" for="backdropEnabled" data-i18n="labels.backdropEnabled">Włącz przyciemnienie strony</label>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label" data-i18n="labels.backdropBlur">Poziom rozmazania (px):</label>
+                                <div class="color-input-group">
+                                    <input type="range" id="backdropBlur" min="0" max="20" value="5">
+                                    <input type="number" id="backdropBlurValue" min="0" max="20" value="5" style="width: 4rem;">
+                                    <span style="color: #8c9aaf; font-size: 0.875rem;">px</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label" data-i18n="labels.backdropColor">Kolor tła:</label>
+                                <div class="color-input-group">
+                                    <input type="color" id="backdropColor" value="#000000" style="width: 3rem; height: 2.5rem; border: 1px solid var(--tblr-border-color); border-radius: var(--tblr-border-radius); cursor: pointer;">
+                                    <input type="text" id="backdropColorText" value="#000000" class="form-control" style="width: 6rem; font-family: monospace; font-size: 0.875rem;">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="form-label" data-i18n="labels.backdropOpacity">Przezroczystość (0-1):</label>
+                                <div class="color-input-group">
+                                    <input type="range" id="backdropOpacity" min="0" max="100" value="50" step="1">
+                                    <input type="number" id="backdropOpacityValue" min="0" max="1" step="0.01" value="0.5" style="width: 4rem;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <div class="form-check">
+                            <label class="toggle-switch admin-toggle-switch">
+                                <input type="checkbox" id="bannerShadow">
+                                <span class="toggle-slider admin-toggle-slider"></span>
+                            </label>
+                            <label class="form-check-label" for="bannerShadow" data-i18n="labels.bannerShadow">Cień banera</label>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Sekcja podglądu -->
+                <div class="section" id="preview">
+                    <div class="card-header" style="border: none; padding: 0 0 1rem 0; margin-bottom: 1.5rem;" data-i18n="sections.preview">Podgląd konfiguracji</div>
+                    <div class="preview-area">
+                        <h4 style="margin-bottom: 0.75rem; font-size: 0.875rem; font-weight: 600; color: var(--tblr-dark);" data-i18n="messages.currentSettings">Aktualne ustawienia:</h4>
+                        <pre id="configPreview"></pre>
+                    </div>
+                </div>
+
+
+                <div class="alert" id="statusMessage"></div>
+                <button class="btn btn-primary" onclick="saveConfig()">
+                    <i class="ti ti-device-floppy"></i>
+                    <span data-i18n="buttons.save">Zapisz konfigurację</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="admin-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span data-i18n="footer.copyright">© 2024</span>
+                    <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+                    <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+                </div>
+                <div class="footer-right">
+                    <span data-i18n="footer.version">Wersja:</span>
+                    <span id="systemVersion">1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentConfig = {};
+        let availableOptions = {};
+        let translations = {};
+        let currentLang = 'pl';
+
+        async function loadTranslations(lang = 'pl') {
+            try {
+                const response = await fetch('./admin-languages.json');
+                const data = await response.json();
+                translations = data;
+                currentLang = lang;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Błąd ładowania tłumaczeń:', error);
+            }
+        }
+
+        function applyTranslations(lang) {
+            const langData = translations[lang] || translations['pl'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = langData;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            });
+            document.title = langData.title + ' - System Cookies';
+            document.getElementById('languageSwitcher').value = lang;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations(lang);
+            localStorage.setItem('adminLanguage', lang);
+            // Recreate theme preview with new language
+            if (document.getElementById('themePreview')) {
+                createThemePreview();
+            }
+        }
+
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('./config.php?action=get');
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentConfig = data.config;
+                    availableOptions = data.available_options;
+                    populateForm();
+                    updatePreview();
+                }
+            } catch (error) {
+                const msg = translations[currentLang]?.messages?.loadError || 'Błąd ładowania konfiguracji:';
+                showStatus(msg + ' ' + error.message, 'danger');
+            }
+        }
+
+        function setActiveFloatingIcon(iconType) {
+            document.querySelectorAll('.icon-preview-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.icon === iconType) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        function populateForm() {
+            populateSelect('defaultLanguage', availableOptions.languages, currentConfig.settings.defaultLanguage);
+            populateSelect('bannerPosition', availableOptions.positions, currentConfig.settings.bannerPosition);
+            populateSelect('animation', availableOptions.animations, currentConfig.settings.animation);
+            populateSelect('floatingIconPosition', availableOptions.floating_icon_positions, currentConfig.settings.floatingIconPosition);
+
+            const offsetX = currentConfig.settings.floatingIconOffsetX || 20;
+            const offsetY = currentConfig.settings.floatingIconOffsetY || 20;
+            const offsetXMobile = currentConfig.settings.floatingIconOffsetXMobile || 15;
+            const offsetYMobile = currentConfig.settings.floatingIconOffsetYMobile || 15;
+            
+            document.getElementById('floatingIconOffsetX').value = offsetX;
+            document.getElementById('floatingIconOffsetXValue').value = offsetX;
+            document.getElementById('floatingIconOffsetY').value = offsetY;
+            document.getElementById('floatingIconOffsetYValue').value = offsetY;
+            document.getElementById('floatingIconOffsetXMobile').value = offsetXMobile;
+            document.getElementById('floatingIconOffsetXMobileValue').value = offsetXMobile;
+            document.getElementById('floatingIconOffsetYMobile').value = offsetYMobile;
+            document.getElementById('floatingIconOffsetYMobileValue').value = offsetYMobile;
+
+            document.getElementById('domain').value = currentConfig.settings.domain;
+            document.getElementById('expiryDays').value = currentConfig.settings.expiryDays;
+            document.getElementById('autoShowDelay').value = currentConfig.settings.autoShowDelay;
+            document.getElementById('rescanInterval').value = currentConfig.settings.rescanInterval;
+            document.getElementById('waitForUpdate').value = currentConfig.settings.waitForUpdate;
+
+            document.getElementById('floatingIcon').checked = currentConfig.features.floatingIcon;
+            document.getElementById('autoScan').checked = currentConfig.features.autoScan;
+            document.getElementById('notifications').checked = currentConfig.features.notifications;
+            document.getElementById('cookieList').checked = currentConfig.features.cookieList;
+            document.getElementById('languageSwitch').checked = currentConfig.features.languageSwitch;
+            
+            // Pokaż/ukryj sekcję języków w zależności od przełącznika
+            toggleBannerLanguagesSection();
+
+            // Backdrop settings
+            document.getElementById('backdropEnabled').checked = currentConfig.settings.backdropEnabled !== false;
+            document.getElementById('backdropBlur').value = currentConfig.settings.backdropBlur || 5;
+            document.getElementById('backdropBlurValue').value = currentConfig.settings.backdropBlur || 5;
+            document.getElementById('backdropColor').value = currentConfig.settings.backdropColor || '#000000';
+            document.getElementById('backdropColorText').value = currentConfig.settings.backdropColor || '#000000';
+            const opacity = currentConfig.settings.backdropOpacity || 0.5;
+            document.getElementById('backdropOpacity').value = Math.round(opacity * 100);
+            document.getElementById('backdropOpacityValue').value = opacity;
+            
+            // Banner shadow
+            document.getElementById('bannerShadow').checked = currentConfig.settings.bannerShadow !== false;
+            
+            // Floating icon type
+            document.getElementById('floatingIconType').value = currentConfig.settings.floatingIconType || 'cookie';
+            document.getElementById('floatingIconImage').value = currentConfig.settings.floatingIconImage || '';
+            document.getElementById('floatingIconSVG').value = currentConfig.settings.floatingIconSVG || '';
+
+            // Ustaw aktywną ikonę na podstawie zapisanego typu
+            setActiveFloatingIcon(currentConfig.settings.floatingIconType || 'cookie');
+
+            // Show custom icon settings if needed
+            const customIconSettings = document.getElementById('customIconSettings');
+            if (customIconSettings) {
+                customIconSettings.style.display = (currentConfig.settings.floatingIconType === 'custom') ? 'block' : 'none';
+            }
+            
+            // Banner languages
+            const bannerLanguages = currentConfig.settings.bannerLanguages || ['pl', 'en', 'de', 'ru', 'it', 'es'];
+            document.querySelectorAll('.banner-lang').forEach(checkbox => {
+                checkbox.checked = bannerLanguages.includes(checkbox.value);
+            });
+
+            createThemePreview();
+            setupOffsetSliders();
+            setupBackdropSliders();
+            setupLanguageSwitchToggle();
+        }
+        
+        function toggleBannerLanguagesSection() {
+            const languageSwitch = document.getElementById('languageSwitch');
+            const bannerLanguagesSection = document.getElementById('bannerLanguagesSection');
+            if (languageSwitch && bannerLanguagesSection) {
+                bannerLanguagesSection.style.display = languageSwitch.checked ? 'block' : 'none';
+            }
+        }
+        
+        function setupLanguageSwitchToggle() {
+            const languageSwitch = document.getElementById('languageSwitch');
+            if (languageSwitch) {
+                languageSwitch.addEventListener('change', toggleBannerLanguagesSection);
+                // Ustaw początkowy stan
+                toggleBannerLanguagesSection();
+            }
+        }
+        
+        function setupBackdropSliders() {
+            const blurSlider = document.getElementById('backdropBlur');
+            const blurValue = document.getElementById('backdropBlurValue');
+            const opacitySlider = document.getElementById('backdropOpacity');
+            const opacityValue = document.getElementById('backdropOpacityValue');
+            const backdropColor = document.getElementById('backdropColor');
+            const backdropColorText = document.getElementById('backdropColorText');
+            
+            if (blurSlider && blurValue) {
+                blurSlider.addEventListener('input', (e) => {
+                    blurValue.value = e.target.value;
+                });
+                blurValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(20, parseInt(e.target.value) || 0));
+                    blurSlider.value = val;
+                    blurValue.value = val;
+                });
+            }
+            
+            if (opacitySlider && opacityValue) {
+                opacitySlider.addEventListener('input', (e) => {
+                    opacityValue.value = (e.target.value / 100).toFixed(2);
+                });
+                opacityValue.addEventListener('input', (e) => {
+                    const val = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0));
+                    opacitySlider.value = Math.round(val * 100);
+                    opacityValue.value = val.toFixed(2);
+                });
+            }
+            
+            if (backdropColor && backdropColorText) {
+                backdropColor.addEventListener('input', (e) => {
+                    backdropColorText.value = e.target.value;
+                });
+                backdropColorText.addEventListener('input', (e) => {
+                    if (/^#[0-9A-F]{6}$/i.test(e.target.value)) {
+                        backdropColor.value = e.target.value;
+                    }
+                });
+            }
+        }
+
+        function populateSelect(elementId, options, selectedValue) {
+            const select = document.getElementById(elementId);
+            select.innerHTML = '';
+            for (const [key, value] of Object.entries(options)) {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = value;
+                option.selected = key === selectedValue;
+                select.appendChild(option);
+            }
+        }
+
+        function createThemePreview() {
+            const preview = document.getElementById('themePreview');
+            preview.innerHTML = '';
+            
+            const themeColors = {
+                'default': { bg: '#ffffff', primary: '#1976d2', secondary: '#666666', text: '#1a1a1a' },
+                'dark': { bg: '#1a202c', primary: '#60a5fa', secondary: '#ffffff', text: '#ffffff' },
+                'minimal': { bg: '#ffffff', primary: '#000000', secondary: '#000000', text: '#000000' },
+                'colorful': { bg: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', primary: '#ffffff', secondary: '#f0f0f0', text: '#ffffff' },
+                'professional': { bg: '#f0f7f2', primary: '#2c5530', secondary: '#4a7c59', text: '#1a3d1f' },
+                'modern': { bg: '#ffffff', primary: '#805ad5', secondary: '#9f7aea', text: '#1a202c' }
+            };
+            
+            for (const [themeKey, themeName] of Object.entries(availableOptions.themes)) {
+                const theme = currentConfig.themes[themeKey];
+                const colors = themeColors[themeKey] || themeColors.default;
+                const card = document.createElement('div');
+                card.className = `theme-card ${themeKey === currentConfig.settings.defaultTheme ? 'active' : ''}`;
+                card.style.background = colors.bg;
+                card.style.color = colors.text;
+                const themeLabel = translations[currentLang]?.themes?.[themeKey] || themeName;
+                card.innerHTML = `
+                    <div class="theme-card-title">${themeLabel}</div>
+                    <div class="theme-colors">
+                        <div class="color-dot" style="background: ${colors.primary}"></div>
+                        <div class="color-dot" style="background: ${colors.secondary}"></div>
+                    </div>
+                `;
+                card.onclick = () => {
+                    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    currentConfig.settings.defaultTheme = themeKey;
+                };
+                preview.appendChild(card);
+            }
+            
+            // Dodaj opcję "Własny"
+            const customCard = document.createElement('div');
+            customCard.className = `theme-card ${currentConfig.settings.defaultTheme === 'custom' ? 'active' : ''}`;
+            customCard.style.background = '#ffffff';
+            customCard.style.color = '#1a1a1a';
+            customCard.style.border = '1px dashed var(--tblr-primary)';
+            const customLabel = translations[currentLang]?.themes?.custom || 'Własny';
+            const clickLabel = translations[currentLang]?.themes?.clickToSelect || 'Kliknij aby wybrać';
+            const editLabel = translations[currentLang]?.themes?.edit || 'Edytuj';
+            customCard.innerHTML = `
+                    <div class="theme-card-title">${customLabel}</div>
+                    <div class="theme-colors">
+                        <div class="color-dot" style="background: #667eea"></div>
+                        <div class="color-dot" style="background: #764ba2"></div>
+                    </div>
+                    <div style="margin-top: 8px; font-size: 0.75rem; color: #8c9aaf;">${clickLabel}</div>
+                    <button onclick="event.stopPropagation(); window.location.href='./theme-editor.html';" 
+                            style="margin-top: 8px; padding: 0.375rem 0.75rem; background: var(--tblr-primary); color: white; border: none; border-radius: var(--tblr-border-radius); cursor: pointer; font-size: 0.75rem; width: 100%;">
+                        ${editLabel}
+                    </button>
+            `;
+            customCard.onclick = () => {
+                document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+                customCard.classList.add('active');
+                currentConfig.settings.defaultTheme = 'custom';
+            };
+            preview.appendChild(customCard);
+            
+            // Re-apply translations after creating cards
+            setTimeout(() => applyTranslations(currentLang), 100);
+        }
+
+        function setupOffsetSliders() {
+            const sliders = [
+                { slider: 'floatingIconOffsetX', value: 'floatingIconOffsetXValue' },
+                { slider: 'floatingIconOffsetY', value: 'floatingIconOffsetYValue' },
+                { slider: 'floatingIconOffsetXMobile', value: 'floatingIconOffsetXMobileValue' },
+                { slider: 'floatingIconOffsetYMobile', value: 'floatingIconOffsetYMobileValue' }
+            ];
+
+            sliders.forEach(({ slider, value }) => {
+                const sliderEl = document.getElementById(slider);
+                const valueEl = document.getElementById(value);
+                
+                if (sliderEl && valueEl) {
+                    sliderEl.addEventListener('input', (e) => {
+                        valueEl.value = e.target.value;
+                    });
+                    valueEl.addEventListener('input', (e) => {
+                        const val = Math.max(0, Math.min(100, parseInt(e.target.value) || 0));
+                        sliderEl.value = val;
+                        valueEl.value = val;
+                    });
+                }
+            });
+        }
+
+        async function saveConfig() {
+            // Pobierz wybrane języki banera
+            const bannerLanguages = Array.from(document.querySelectorAll('.banner-lang:checked')).map(cb => cb.value);
+            
+            const config = {
+                settings: {
+                    domain: document.getElementById('domain').value,
+                    defaultLanguage: document.getElementById('defaultLanguage').value,
+                    defaultTheme: currentConfig.settings.defaultTheme,
+                    bannerPosition: document.getElementById('bannerPosition').value,
+                    animation: document.getElementById('animation').value,
+                    floatingIconPosition: document.getElementById('floatingIconPosition').value,
+                    floatingIconOffsetX: parseInt(document.getElementById('floatingIconOffsetX').value),
+                    floatingIconOffsetY: parseInt(document.getElementById('floatingIconOffsetY').value),
+                    floatingIconOffsetXMobile: parseInt(document.getElementById('floatingIconOffsetXMobile').value),
+                    floatingIconOffsetYMobile: parseInt(document.getElementById('floatingIconOffsetYMobile').value),
+                    expiryDays: parseInt(document.getElementById('expiryDays').value),
+                    autoShowDelay: parseInt(document.getElementById('autoShowDelay').value),
+                    rescanInterval: parseInt(document.getElementById('rescanInterval').value),
+                    waitForUpdate: parseInt(document.getElementById('waitForUpdate').value),
+                    backdropEnabled: document.getElementById('backdropEnabled').checked,
+                    backdropBlur: parseInt(document.getElementById('backdropBlur').value),
+                    backdropColor: document.getElementById('backdropColor').value,
+                    backdropOpacity: parseFloat(document.getElementById('backdropOpacityValue').value),
+                    bannerShadow: document.getElementById('bannerShadow').checked,
+                    floatingIconType: document.getElementById('floatingIconType').value,
+                    floatingIconImage: document.getElementById('floatingIconImage').value,
+                    floatingIconSVG: document.getElementById('floatingIconSVG').value,
+                    bannerLanguages: bannerLanguages.length > 0 ? bannerLanguages : ['pl', 'en', 'de', 'ru', 'it', 'es']
+                },
+                features: {
+                    floatingIcon: document.getElementById('floatingIcon').checked,
+                    autoScan: document.getElementById('autoScan').checked,
+                    notifications: document.getElementById('notifications').checked,
+                    cookieList: document.getElementById('cookieList').checked,
+                    languageSwitch: document.getElementById('languageSwitch').checked
+                },
+                themes: currentConfig.themes
+            };
+
+
+            try {
+                const response = await fetch('./config.php?action=save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ config })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    const msg = translations[currentLang]?.messages?.configSaved || 'Konfiguracja zapisana pomyślnie!';
+                    showStatus(msg, 'success');
+                    currentConfig = result.config;
+                    updatePreview();
+
+                    // Odśwież konfigurację i aktualizuj floating icon jeśli istnieje
+                    if (window.cookieConsent && window.cookieConsent.configManager && window.cookieConsent.updateFloatingIcon) {
+                        // Odśwież config w configManager
+                        await window.cookieConsent.configManager.loadConfig();
+                        // Aktualizuj floating icon
+                        window.cookieConsent.updateFloatingIcon();
+                    }
+                } else {
+                    const msg = translations[currentLang]?.messages?.configError || 'Błąd zapisu:';
+                    showStatus(msg + ' ' + result.error, 'danger');
+                }
+            } catch (error) {
+                const msg = translations[currentLang]?.messages?.configError || 'Błąd zapisu:';
+                showStatus(msg + ' ' + error.message, 'danger');
+            }
+        }
+
+        function updatePreview() {
+            document.getElementById('configPreview').textContent = 
+                JSON.stringify(currentConfig, null, 2);
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('statusMessage');
+            status.textContent = message;
+            status.className = `alert alert-${type}`;
+            status.style.display = 'block';
+            setTimeout(() => status.style.display = 'none', 5000);
+        }
+
+        // Nawigacja
+        document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(this.dataset.section).classList.add('active');
+            });
+        });
+
+        async function loadVersion() {
+            try {
+                const response = await fetch('./version.json');
+                const data = await response.json();
+                if (data.version) {
+                    document.getElementById('systemVersion').textContent = data.version;
+                }
+            } catch (error) {
+                console.error('Błąd ładowania wersji:', error);
+            }
+        }
+
+        function selectFloatingIcon(iconType) {
+            document.getElementById('floatingIconType').value = iconType;
+            setActiveFloatingIcon(iconType);
+
+            // Show/hide custom icon settings
+            const customIconSettings = document.getElementById('customIconSettings');
+            if (customIconSettings) {
+                customIconSettings.style.display = iconType === 'custom' ? 'block' : 'none';
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+        });
+
+        // Start
+        const savedLang = localStorage.getItem('adminLanguage') || 'pl';
+        loadTranslations(savedLang).then(() => {
+            loadConfig();
+            loadVersion();
+            
+            // Obsługa hash dla przejścia do sekcji
+            if (window.location.hash) {
+                const hash = window.location.hash.substring(1);
+                if (hash === 'appearance') {
+                    setTimeout(() => {
+                        const navItem = document.querySelector('[data-section="appearance"]');
+                        if (navItem) {
+                            navItem.click();
+                            setTimeout(() => {
+                                const section = document.getElementById('appearance');
+                                if (section) {
+                                    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                                }
+                            }, 100);
+                        }
+                    }, 500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

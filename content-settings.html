@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ustawienia Treści - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body {
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .main-content {
+            margin-left: var(--tblr-sidebar-width);
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card-header {
+            border-bottom: 1px solid var(--tblr-border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--tblr-dark);
+            margin-bottom: 0.5rem;
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--tblr-primary);
+            box-shadow: 0 0 0 0.2rem rgba(var(--tblr-primary-rgb), 0.1);
+        }
+        .form-control.textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1a5aa8;
+        }
+        .btn-secondary {
+            background: var(--tblr-secondary);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        .language-section {
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--tblr-light);
+            border-radius: var(--tblr-border-radius);
+        }
+        .language-tabs {
+            display: flex;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .language-tab {
+            padding: 0.5rem 1rem;
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.15s;
+        }
+        .language-tab.active {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .language-content {
+            display: none;
+        }
+        .language-content.active {
+            display: block;
+        }
+        .status-message {
+            padding: 0.75rem 1rem;
+            border-radius: var(--tblr-border-radius);
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+        .status-success {
+            background: #d1edff;
+            color: #0c63e4;
+            border: 1px solid #a5d4ff;
+        }
+        .status-error {
+            background: #fed7d7;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+        .radio-group {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .radio-option input[type="radio"] {
+            width: 1rem;
+            height: 1rem;
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            .language-tabs {
+                flex-direction: column;
+            }
+            .radio-group {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item active" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./reports.html'" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-control" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <h1 class="page-title" data-i18n="contentSettings.title" style="margin: 0; flex: 1;">Ustawienia Treści</h1>
+            <button class="btn btn-primary" onclick="saveContentSettings()">
+                <i class="ti ti-device-floppy"></i>
+                <span data-i18n="contentSettings.save">Zapisz ustawienia</span>
+            </button>
+        </div>
+
+        <!-- Privacy Policy Settings -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" data-i18n="contentSettings.privacyPolicy">Polityka Prywatności</h2>
+            </div>
+            <div class="radio-group">
+                <div class="radio-option">
+                    <input type="radio" id="privacyLink" name="privacyType" value="link" checked>
+                    <label for="privacyLink" data-i18n="contentSettings.privacyLink">Link do polityki prywatności</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" id="privacyContent" name="privacyType" value="content">
+                    <label for="privacyContent" data-i18n="contentSettings.privacyContent">Własna treść polityki prywatności</label>
+                </div>
+            </div>
+
+            <div id="privacyLinkSection" class="form-group">
+                <label class="form-label" data-i18n="contentSettings.privacyUrl">URL polityki prywatności:</label>
+                <input type="url" id="privacyUrl" class="form-control" placeholder="https://example.com/privacy-policy">
+                <small style="color: #6c757d; font-size: 0.75rem; margin-top: 0.25rem; display: block;" data-i18n="contentSettings.privacyUrlHint">
+                    Link zostanie wyświetlony w banerze cookies jako "Polityka prywatności"
+                </small>
+            </div>
+
+            <div id="privacyContentSection" class="form-group" style="display: none;">
+                <label class="form-label" data-i18n="contentSettings.privacyText">Treść polityki prywatności:</label>
+                <textarea id="privacyContent" class="form-control textarea" placeholder="Wpisz treść polityki prywatności..."></textarea>
+                <small style="color: #6c757d; font-size: 0.75rem; margin-top: 0.25rem; display: block;" data-i18n="contentSettings.privacyTextHint">
+                    Treść zostanie wyświetlona w popupie lub rozwijanej liście w banerze cookies
+                </small>
+            </div>
+        </div>
+
+        <!-- Banner Content Settings -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" data-i18n="contentSettings.bannerContent">Treści Banera</h2>
+            </div>
+
+            <div class="language-tabs">
+                <div class="language-tab active" data-lang="pl">🇵🇱 Polski</div>
+                <div class="language-tab" data-lang="en">🇬🇧 English</div>
+                <div class="language-tab" data-lang="de">🇩🇪 Deutsch</div>
+                <div class="language-tab" data-lang="ru">🇷🇺 Русский</div>
+                <div class="language-tab" data-lang="it">🇮🇹 Italiano</div>
+                <div class="language-tab" data-lang="es">🇪🇸 Español</div>
+            </div>
+
+            <!-- Polish Content -->
+            <div class="language-content active" data-lang="pl">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Tytuł banera:</label>
+                    <input type="text" id="bannerTitle_pl" class="form-control" value="Ustawienia plików cookies">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Opis banera:</label>
+                    <textarea id="bannerDescription_pl" class="form-control textarea">Używamy plików cookies, aby poprawić Twój komfort przeglądania i analizować ruch na stronie. Wybierz rodzaje cookies, które chcesz zaakceptować.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">Przycisk "Dostosuj ustawienia":</label>
+                    <input type="text" id="btnSettings_pl" class="form-control" value="Dostosuj ustawienia">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">Przycisk "Tylko niezbędne":</label>
+                    <input type="text" id="btnAcceptNecessary_pl" class="form-control" value="Tylko niezbędne">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">Przycisk "Zaakceptuj wszystkie":</label>
+                    <input type="text" id="btnAcceptAll_pl" class="form-control" value="Zaakceptuj wszystkie">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">Przycisk "Zapisz ustawienia":</label>
+                    <input type="text" id="btnSaveSettings_pl" class="form-control" value="Zapisz ustawienia">
+                </div>
+            </div>
+
+            <!-- English Content -->
+            <div class="language-content" data-lang="en">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Banner title:</label>
+                    <input type="text" id="bannerTitle_en" class="form-control" value="Cookie settings">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Banner description:</label>
+                    <textarea id="bannerDescription_en" class="form-control textarea">We use cookies to improve your browsing experience and analyze website traffic. Choose the types of cookies you want to accept.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">"Customize settings" button:</label>
+                    <input type="text" id="btnSettings_en" class="form-control" value="Customize settings">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">"Accept necessary only" button:</label>
+                    <input type="text" id="btnAcceptNecessary_en" class="form-control" value="Accept necessary only">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">"Accept all" button:</label>
+                    <input type="text" id="btnAcceptAll_en" class="form-control" value="Accept all">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">"Save settings" button:</label>
+                    <input type="text" id="btnSaveSettings_en" class="form-control" value="Save settings">
+                </div>
+            </div>
+
+            <!-- German Content -->
+            <div class="language-content" data-lang="de">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Banner-Titel:</label>
+                    <input type="text" id="bannerTitle_de" class="form-control" value="Cookie-Einstellungen">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Banner-Beschreibung:</label>
+                    <textarea id="bannerDescription_de" class="form-control textarea">Wir verwenden Cookies, um Ihr Surferlebnis zu verbessern und den Website-Verkehr zu analysieren. Wählen Sie die Arten von Cookies aus, die Sie akzeptieren möchten.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">Schaltfläche "Einstellungen anpassen":</label>
+                    <input type="text" id="btnSettings_de" class="form-control" value="Einstellungen anpassen">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">Schaltfläche "Nur notwendige akzeptieren":</label>
+                    <input type="text" id="btnAcceptNecessary_de" class="form-control" value="Nur notwendige akzeptieren">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">Schaltfläche "Alle akzeptieren":</label>
+                    <input type="text" id="btnAcceptAll_de" class="form-control" value="Alle akzeptieren">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">Schaltfläche "Einstellungen speichern":</label>
+                    <input type="text" id="btnSaveSettings_de" class="form-control" value="Einstellungen speichern">
+                </div>
+            </div>
+
+            <!-- Russian Content -->
+            <div class="language-content" data-lang="ru">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Заголовок баннера:</label>
+                    <input type="text" id="bannerTitle_ru" class="form-control" value="Настройки файлов cookie">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Описание баннера:</label>
+                    <textarea id="bannerDescription_ru" class="form-control textarea">Мы используем файлы cookie, чтобы улучшить ваше浏览体验 и анализировать трафик сайта. Выберите типы файлов cookie, которые вы хотите принять.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">Кнопка "Настроить параметры":</label>
+                    <input type="text" id="btnSettings_ru" class="form-control" value="Настроить параметры">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">Кнопка "Только необходимые":</label>
+                    <input type="text" id="btnAcceptNecessary_ru" class="form-control" value="Только необходимые">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">Кнопка "Принять все":</label>
+                    <input type="text" id="btnAcceptAll_ru" class="form-control" value="Принять все">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">Кнопка "Сохранить настройки":</label>
+                    <input type="text" id="btnSaveSettings_ru" class="form-control" value="Сохранить настройки">
+                </div>
+            </div>
+
+            <!-- Italian Content -->
+            <div class="language-content" data-lang="it">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Titolo del banner:</label>
+                    <input type="text" id="bannerTitle_it" class="form-control" value="Impostazioni cookie">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Descrizione del banner:</label>
+                    <textarea id="bannerDescription_it" class="form-control textarea">Utilizziamo i cookie per migliorare la tua esperienza di navigazione e analizzare il traffico del sito. Scegli i tipi di cookie che desideri accettare.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">Pulsante "Personalizza impostazioni":</label>
+                    <input type="text" id="btnSettings_it" class="form-control" value="Personalizza impostazioni">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">Pulsante "Solo necessari":</label>
+                    <input type="text" id="btnAcceptNecessary_it" class="form-control" value="Solo necessari">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">Pulsante "Accetta tutti":</label>
+                    <input type="text" id="btnAcceptAll_it" class="form-control" value="Accetta tutti">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">Pulsante "Salva impostazioni":</label>
+                    <input type="text" id="btnSaveSettings_it" class="form-control" value="Salva impostazioni">
+                </div>
+            </div>
+
+            <!-- Spanish Content -->
+            <div class="language-content" data-lang="es">
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerTitle">Título del banner:</label>
+                    <input type="text" id="bannerTitle_es" class="form-control" value="Configuración de cookies">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.bannerDescription">Descripción del banner:</label>
+                    <textarea id="bannerDescription_es" class="form-control textarea">Utilizamos cookies para mejorar tu experiencia de navegación y analizar el tráfico del sitio. Elige los tipos de cookies que deseas aceptar.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSettings">Botón "Personalizar configuración":</label>
+                    <input type="text" id="btnSettings_es" class="form-control" value="Personalizar configuración">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptNecessary">Botón "Solo necesarias":</label>
+                    <input type="text" id="btnAcceptNecessary_es" class="form-control" value="Solo necesarias">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnAcceptAll">Botón "Aceptar todas":</label>
+                    <input type="text" id="btnAcceptAll_es" class="form-control" value="Aceptar todas">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" data-i18n="contentSettings.btnSaveSettings">Botón "Guardar configuración":</label>
+                    <input type="text" id="btnSaveSettings_es" class="form-control" value="Guardar configuración">
+                </div>
+            </div>
+        </div>
+
+        <div id="statusMessage" class="status-message" style="display: none;"></div>
+
+        <!-- Footer -->
+        <div w3-include-html="admin-footer.html"></div>
+    </div>
+
+    <script src="admin-languages.json"></script>
+    <script>
+        let currentLang = localStorage.getItem('adminLanguage') || 'pl';
+        let translations = {};
+
+        // Load translations
+        async function loadTranslations(lang = currentLang) {
+            try {
+                const response = await fetch('admin-languages.json');
+                const data = await response.json();
+                translations = data[lang] || data.pl;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Error loading translations:', error);
+            }
+        }
+
+        // Apply translations
+        function applyTranslations(lang) {
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = translations;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (element.tagName === 'INPUT' && element.type === 'placeholder') {
+                        element.placeholder = value;
+                    } else {
+                        element.textContent = value;
+                    }
+                }
+            });
+        }
+
+        // Change language
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('adminLanguage', lang);
+            loadTranslations(lang);
+        }
+
+        // Switch language tabs
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('language-tab')) {
+                const lang = e.target.getAttribute('data-lang');
+
+                // Update active tab
+                document.querySelectorAll('.language-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                e.target.classList.add('active');
+
+                // Show corresponding content
+                document.querySelectorAll('.language-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.querySelector(`.language-content[data-lang="${lang}"]`).classList.add('active');
+            }
+        });
+
+        // Toggle privacy policy sections
+        document.addEventListener('change', function(e) {
+            if (e.target.name === 'privacyType') {
+                const privacyLinkSection = document.getElementById('privacyLinkSection');
+                const privacyContentSection = document.getElementById('privacyContentSection');
+
+                if (e.target.value === 'link') {
+                    privacyLinkSection.style.display = 'block';
+                    privacyContentSection.style.display = 'none';
+                } else {
+                    privacyLinkSection.style.display = 'none';
+                    privacyContentSection.style.display = 'block';
+                }
+            }
+        });
+
+        // Save content settings
+        async function saveContentSettings() {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.style.display = 'none';
+
+            try {
+                const contentData = {
+                    privacyPolicy: {
+                        type: document.querySelector('input[name="privacyType"]:checked').value,
+                        url: document.getElementById('privacyUrl').value,
+                        content: document.getElementById('privacyContent').value
+                    },
+                    bannerContent: {}
+                };
+
+                // Collect banner content for all languages
+                const languages = ['pl', 'en', 'de', 'ru', 'it', 'es'];
+                languages.forEach(lang => {
+                    contentData.bannerContent[lang] = {
+                        title: document.getElementById(`bannerTitle_${lang}`).value,
+                        description: document.getElementById(`bannerDescription_${lang}`).value,
+                        buttons: {
+                            settings: document.getElementById(`btnSettings_${lang}`).value,
+                            acceptNecessary: document.getElementById(`btnAcceptNecessary_${lang}`).value,
+                            acceptAll: document.getElementById(`btnAcceptAll_${lang}`).value,
+                            saveSettings: document.getElementById(`btnSaveSettings_${lang}`).value
+                        }
+                    };
+                });
+
+                const response = await fetch('config.php?action=save_content', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ content: contentData })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    statusMessage.className = 'status-message status-success';
+                    statusMessage.textContent = 'Ustawienia treści zostały zapisane pomyślnie!';
+                    statusMessage.style.display = 'block';
+                } else {
+                    throw new Error(result.error || 'Błąd zapisu');
+                }
+            } catch (error) {
+                statusMessage.className = 'status-message status-error';
+                statusMessage.textContent = 'Błąd: ' + error.message;
+                statusMessage.style.display = 'block';
+            }
+        }
+
+        // Load existing content settings
+        async function loadContentSettings() {
+            try {
+                const response = await fetch('config.php?action=get_content');
+                const result = await response.json();
+
+                if (result.success && result.content) {
+                    const content = result.content;
+
+                    // Load privacy policy settings
+                    if (content.privacyPolicy) {
+                        if (content.privacyPolicy.type === 'link') {
+                            document.getElementById('privacyLink').checked = true;
+                            document.getElementById('privacyUrl').value = content.privacyPolicy.url || '';
+                        } else {
+                            document.getElementById('privacyContent').checked = true;
+                            document.getElementById('privacyContent').value = content.privacyPolicy.content || '';
+                            document.getElementById('privacyLinkSection').style.display = 'none';
+                            document.getElementById('privacyContentSection').style.display = 'block';
+                        }
+                    }
+
+                    // Load banner content for all languages
+                    if (content.bannerContent) {
+                        const languages = ['pl', 'en', 'de', 'ru', 'it', 'es'];
+                        languages.forEach(lang => {
+                            const langContent = content.bannerContent[lang];
+                            if (langContent) {
+                                document.getElementById(`bannerTitle_${lang}`).value = langContent.title || '';
+                                document.getElementById(`bannerDescription_${lang}`).value = langContent.description || '';
+                                if (langContent.buttons) {
+                                    document.getElementById(`btnSettings_${lang}`).value = langContent.buttons.settings || '';
+                                    document.getElementById(`btnAcceptNecessary_${lang}`).value = langContent.buttons.acceptNecessary || '';
+                                    document.getElementById(`btnAcceptAll_${lang}`).value = langContent.buttons.acceptAll || '';
+                                    document.getElementById(`btnSaveSettings_${lang}`).value = langContent.buttons.saveSettings || '';
+                                }
+                            }
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading content settings:', error);
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link (na mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+
+            loadTranslations().then(() => {
+                loadContentSettings();
+            });
+        });
+    </script>
+</body>
+</html></contents>
+</xai:function_call</xai:function_call name="search_replace">
+<parameter name="file_path">admin-languages.json

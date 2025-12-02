@@ -1,0 +1,103 @@
+{
+  "settings": {
+    "domain": ".xway.zami.pl",
+    "defaultLanguage": "pl",
+    "defaultTheme": "default",
+    "bannerPosition": "bottom-center",
+    "animation": "fade",
+    "floatingIconPosition": "bottom-right",
+    "floatingIconOffsetX": 20,
+    "floatingIconOffsetY": 20,
+    "floatingIconOffsetXMobile": 15,
+    "floatingIconOffsetYMobile": 15,
+    "expiryDays": 365,
+    "autoShowDelay": 2000,
+    "rescanInterval": 10000,
+    "waitForUpdate": 500,
+    "backdropEnabled": true,
+    "backdropBlur": 5,
+    "backdropColor": "#000000",
+    "backdropOpacity": 0.5,
+    "bannerShadow": true,
+    "floatingIconType": "cookie",
+    "bannerLanguages": ["pl", "en", "de", "ru", "it", "es"]
+  },
+  "themes": {
+    "default": {
+      "bannerPosition": "bottom-center",
+      "animation": "fade",
+      "colors": {
+        "primary": "#1976d2",
+        "secondary": "#666",
+        "background": "#ffffff",
+        "text": "#1a1a1a"
+      }
+    },
+    "dark": {
+      "bannerPosition": "bottom-center",
+      "animation": "fade",
+      "colors": {
+        "primary": "#60a5fa",
+        "secondary": "#ffffff",
+        "background": "#1a202c",
+        "text": "#ffffff",
+        "settingsBackground": "#2d3748",
+        "settingsText": "#ffffff"
+      }
+    },
+    "minimal": {
+      "bannerPosition": "bottom-center",
+      "animation": "slide",
+      "colors": {
+        "primary": "#000000",
+        "secondary": "#000000",
+        "background": "#ffffff",
+        "text": "#000000"
+      }
+    },
+    "colorful": {
+      "bannerPosition": "bottom-center",
+      "animation": "fade",
+      "colors": {
+        "primary": "#ffffff",
+        "secondary": "#f0f0f0",
+        "background": "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+        "text": "#ffffff",
+        "settingsBackground": "linear-gradient(135deg, #5568d3 0%, #6a3d8f 100%)",
+        "settingsText": "#ffffff",
+        "floatingIconBg": "#667eea"
+      }
+    },
+    "professional": {
+      "bannerPosition": "bottom-center",
+      "animation": "fade",
+      "colors": {
+        "primary": "#2c5530",
+        "secondary": "#4a7c59",
+        "background": "#f0f7f2",
+        "text": "#1a3d1f",
+        "settingsBackground": "#ffffff",
+        "settingsText": "#2d3748"
+      }
+    },
+    "modern": {
+      "bannerPosition": "bottom-center",
+      "animation": "slide",
+      "colors": {
+        "primary": "#805ad5",
+        "secondary": "#9f7aea",
+        "background": "#ffffff",
+        "text": "#1a202c",
+        "settingsBackground": "#f7fafc",
+        "settingsText": "#2d3748"
+      }
+    }
+  },
+  "features": {
+    "floatingIcon": true,
+    "autoScan": true,
+    "notifications": true,
+    "cookieList": true,
+    "languageSwitch": false
+  }
+}

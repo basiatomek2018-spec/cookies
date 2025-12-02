@@ -1,0 +1,58 @@
+<!-- Wspólna stopka dla wszystkich stron admina -->
+<div class="admin-footer">
+    <div class="footer-content">
+        <div class="footer-left">
+            <span data-i18n="footer.copyright">© 2024</span>
+            <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+            <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+        </div>
+        <div class="footer-right">
+            <span data-i18n="footer.version">Wersja:</span>
+            <span id="systemVersion">1.0.0</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-footer {
+    margin-top: auto;
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--tblr-border-color);
+    background: var(--tblr-sidebar-bg);
+}
+.footer-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+    color: #8c9aaf;
+}
+.footer-left a {
+    color: var(--tblr-primary);
+    text-decoration: none;
+    margin: 0 0.25rem;
+}
+.footer-left a:hover {
+    text-decoration: underline;
+}
+.footer-right {
+    font-weight: 500;
+    color: var(--tblr-dark);
+}
+</style>
+
+<script>
+async function loadVersion() {
+    try {
+        const response = await fetch('./version.json');
+        const data = await response.json();
+        if (data.version) {
+            document.getElementById('systemVersion').textContent = data.version;
+        }
+    } catch (error) {
+        console.error('Błąd ładowania wersji:', error);
+    }
+}
+loadVersion();
+</script>
+

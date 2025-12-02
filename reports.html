@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raporty Zgodności - System Cookies</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --tblr-font-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --tblr-body-bg: #f5f7fb;
+            --tblr-body-color: #495057;
+            --tblr-border-color: #e9ecef;
+            --tblr-border-radius: 6px;
+            --tblr-primary: #206bc4;
+            --tblr-primary-rgb: 32, 107, 196;
+            --tblr-secondary: #6c757d;
+            --tblr-success: #2fb344;
+            --tblr-danger: #d63384;
+            --tblr-warning: #f76707;
+            --tblr-info: #0dcaf0;
+            --tblr-light: #f8f9fa;
+            --tblr-dark: #1e293b;
+            --tblr-sidebar-bg: #ffffff;
+            --tblr-sidebar-width: 240px;
+        }
+        body { 
+            font-family: var(--tblr-font-sans-serif);
+            background: var(--tblr-body-bg);
+            color: var(--tblr-body-color);
+            font-size: 14px;
+            line-height: 1.5;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: var(--tblr-sidebar-width);
+            background: var(--tblr-sidebar-bg);
+            border-right: 1px solid var(--tblr-border-color);
+            padding: 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar-header {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid var(--tblr-border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .sidebar-header .icon {
+            width: 2rem;
+            height: 2rem;
+            background: var(--tblr-primary);
+            border-radius: var(--tblr-border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        .sidebar-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .nav-section {
+            padding: 1rem 0;
+        }
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.5rem 1rem;
+            margin-bottom: 0.25rem;
+        }
+        .nav-item {
+            padding: 0.5rem 1rem;
+            margin: 0.125rem 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.875rem;
+            color: #5a6c7d;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+        .nav-item:hover {
+            background: var(--tblr-light);
+            color: var(--tblr-primary);
+        }
+        .nav-item.active {
+            background: rgba(var(--tblr-primary-rgb), 0.1);
+            color: var(--tblr-primary);
+            font-weight: 500;
+        }
+        .nav-item i {
+            width: 1.25rem;
+            height: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+        .main-content {
+            flex: 1;
+            margin-left: var(--tblr-sidebar-width);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .language-switcher-top {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1001;
+            background: #ffffff;
+            padding: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .admin-footer {
+            margin-top: auto;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--tblr-border-color);
+            background: #ffffff;
+        }
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: #8c9aaf;
+        }
+        .footer-left a {
+            color: var(--tblr-primary);
+            text-decoration: none;
+            margin: 0 0.25rem;
+        }
+        .footer-left a:hover {
+            text-decoration: underline;
+        }
+        .footer-right {
+            font-weight: 500;
+            color: var(--tblr-dark);
+        }
+        .form-select {
+            padding: 0.5rem;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            background: #ffffff;
+        }
+        .page-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin: 0;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: none;
+            color: var(--tblr-dark);
+            cursor: pointer;
+            border-radius: var(--tblr-border-radius);
+            transition: all 0.15s;
+        }
+        .btn-ghost:hover {
+            background: var(--tblr-light);
+        }
+        .mobile-menu-btn {
+            display: none !important;
+        }
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex !important;
+            }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+        .report-selector {
+            background: #ffffff;
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .report-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .report-btn {
+            padding: 0.5rem 1rem;
+            background: var(--tblr-light);
+            border: 1px solid var(--tblr-border-color);
+            border-radius: var(--tblr-border-radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            color: #5a6c7d;
+        }
+        .report-btn:hover {
+            background: var(--tblr-border-color);
+        }
+        .report-btn.active {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .report-section {
+            margin-bottom: 1.5rem;
+        }
+        .report-section h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--tblr-dark);
+            margin-bottom: 1rem;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .stat-item {
+            padding: 1.25rem;
+            background: var(--tblr-light);
+            border-radius: var(--tblr-border-radius);
+            border: 1px solid var(--tblr-border-color);
+        }
+        .stat-item .label {
+            font-size: 0.75rem;
+            color: #8c9aaf;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+        .stat-item .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--tblr-dark);
+        }
+        .compliance-status {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+        }
+        .compliance-status.compliant {
+            background: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+        }
+        .compliance-status.non-compliant {
+            background: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            border-radius: var(--tblr-border-radius);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-decoration: none;
+            margin-top: 1.25rem;
+        }
+        .btn-primary {
+            background: var(--tblr-primary);
+            color: white;
+            border-color: var(--tblr-primary);
+        }
+        .btn-primary:hover {
+            background: #1a5aa0;
+            border-color: #1a5aa0;
+        }
+        .btn-secondary {
+            background: var(--tblr-secondary);
+            color: white;
+            border-color: var(--tblr-secondary);
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            border-color: #5a6268;
+        }
+        .loading {
+            text-align: center;
+            padding: 2.5rem;
+            color: #8c9aaf;
+        }
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="icon">🍪</div>
+            <h2>Cookie Admin</h2>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.configuration">Konfiguracja</div>
+            <div class="nav-item" onclick="window.location.href='./admin.html'" id="nav-admin">
+                <i class="ti ti-settings"></i>
+                <span data-i18n="nav.mainSettings">Ustawienia główne</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./admin.html#appearance'" id="nav-appearance">
+                <i class="ti ti-palette"></i>
+                <span data-i18n="nav.appearance">Wygląd i styl</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./content-settings.html'" id="nav-content-settings">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.contentSettings">Ustawienia treści</span>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title" data-i18n="nav.tools">Narzędzia</div>
+            <div class="nav-item" onclick="window.location.href='./dashboard.html'" id="nav-dashboard">
+                <i class="ti ti-chart-bar"></i>
+                <span data-i18n="nav.statistics">Statystyki</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./theme-editor.html'" id="nav-theme-editor">
+                <i class="ti ti-paint"></i>
+                <span data-i18n="nav.themeEditor">Edytor Motywów</span>
+            </div>
+            <div class="nav-item active" id="nav-reports">
+                <i class="ti ti-file-text"></i>
+                <span data-i18n="nav.reports">Raporty</span>
+            </div>
+            <div class="nav-item" onclick="window.location.href='./updates.html'" id="nav-updates">
+                <i class="ti ti-download"></i>
+                <span data-i18n="nav.updates">Aktualizacje</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="language-switcher-top">
+            <select id="languageSwitcher" class="form-select" style="width: auto; min-width: 140px; font-size: 0.875rem;" onchange="changeLanguage(this.value)">
+                <option value="pl">🇵🇱 Polski</option>
+                <option value="en">🇬🇧 English</option>
+                <option value="de">🇩🇪 Deutsch</option>
+                <option value="ru">🇷🇺 Русский</option>
+                <option value="it">🇮🇹 Italiano</option>
+                <option value="es">🇪🇸 Español</option>
+            </select>
+        </div>
+
+        <div class="page-header">
+            <div style="width: 100%; display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-ghost mobile-menu-btn" onclick="toggleSidebar()" style="display: none; padding: 0.5rem; margin-right: 0.5rem;">
+                    <i class="ti ti-menu-2" style="font-size: 1.25rem;"></i>
+                </button>
+                <h1 data-i18n="reports.title" style="margin: 0; flex: 1;">Raporty Zgodności</h1>
+            </div>
+        </div>
+
+        <div class="report-selector">
+            <div class="report-buttons">
+                <button class="report-btn active" onclick="loadReport('gdpr')">GDPR</button>
+                <button class="report-btn" onclick="loadReport('ccpa')">CCPA</button>
+                <button class="report-btn" onclick="loadReport('lgpd')">LGPD</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <div id="loading" class="loading" data-i18n="reports.loading">Ładowanie raportu...</div>
+                <div id="report" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <div class="admin-footer">
+            <div class="footer-content">
+                <div class="footer-left">
+                    <span data-i18n="footer.copyright">© 2024</span>
+                    <a href="https://www.zami.pl" target="_blank" data-i18n="footer.company">www.zami.pl</a>
+                    <span data-i18n="footer.rights">- Wszelkie prawa zastrzeżone</span>
+                </div>
+                <div class="footer-right">
+                    <span data-i18n="footer.version">Wersja:</span>
+                    <span id="systemVersion">1.0.0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadReport(type) {
+            document.querySelectorAll('.report-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('report').style.display = 'none';
+
+            try {
+                const response = await fetch(`./compliance-reports.php?type=${type}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayReport(data);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('report').style.display = 'block';
+            } catch (error) {
+                const errorMsg = translations[currentLang]?.reports?.error || 'Błąd:';
+                document.getElementById('loading').textContent = errorMsg + ' ' + error.message;
+            }
+        }
+
+        function displayReport(data) {
+            const reportDiv = document.getElementById('report');
+            
+            let html = `
+                <div class="report-section">
+                    <h2>${data.report_type}</h2>
+                    <p style="color: #8c9aaf; margin-bottom: 1.25rem; font-size: 0.875rem;">${translations[currentLang]?.reports?.generated || 'Wygenerowano'}: ${data.generated_at}</p>
+                </div>
+
+                <div class="report-section">
+                    <h2>${translations[currentLang]?.reports?.summary || 'Podsumowanie'}</h2>
+                    <div class="stat-grid">
+            `;
+
+            if (data.summary) {
+                Object.entries(data.summary).forEach(([key, value]) => {
+                    html += `
+                        <div class="stat-item">
+                            <div class="label">${key.replace(/_/g, ' ')}</div>
+                            <div class="value">${value}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <h2>${translations[currentLang]?.reports?.compliance || 'Status zgodności'}</h2>
+            `;
+
+            if (data.compliance_status) {
+                Object.entries(data.compliance_status).forEach(([key, value]) => {
+                    const status = value ? 'compliant' : 'non-compliant';
+                    const icon = value ? '✅' : '❌';
+                    html += `
+                        <div class="compliance-status ${status}">
+                            <span>${icon}</span>
+                            <span>${key.replace(/_/g, ' ')}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            if (data.recommendations && data.recommendations.length > 0) {
+                html += `
+                    <div class="report-section">
+                        <h2>${translations[currentLang]?.reports?.recommendations || 'Rekomendacje'}</h2>
+                        <ul style="padding-left: 1.25rem; color: #5a6c7d;">
+                `;
+                data.recommendations.forEach(rec => {
+                    html += `<li style="margin-bottom: 0.5rem;">${rec}</li>`;
+                });
+                html += `</ul></div>`;
+            }
+
+            const exportLabel = translations[currentLang]?.reports?.export || 'Eksportuj do JSON';
+            html += `
+                <button class="btn btn-primary" onclick="exportReport()">
+                    <i class="ti ti-download"></i>
+                    ${exportLabel}
+                </button>
+            `;
+
+            reportDiv.innerHTML = html;
+        }
+
+        function exportReport() {
+            const reportType = document.querySelector('.report-btn.active').textContent.toLowerCase();
+            window.location.href = `./compliance-reports.php?type=${reportType}`;
+        }
+
+        let translations = {};
+        let currentLang = 'pl';
+
+        async function loadTranslations(lang = 'pl') {
+            try {
+                const response = await fetch('./admin-languages.json');
+                const data = await response.json();
+                translations = data;
+                currentLang = lang;
+                applyTranslations(lang);
+            } catch (error) {
+                console.error('Błąd ładowania tłumaczeń:', error);
+            }
+        }
+
+        function applyTranslations(lang) {
+            const langData = translations[lang] || translations['pl'];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                const keys = key.split('.');
+                let value = langData;
+                for (const k of keys) {
+                    value = value?.[k];
+                }
+                if (value) {
+                    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                        el.placeholder = value;
+                    } else {
+                        el.textContent = value;
+                    }
+                }
+            });
+            document.title = (langData.reports?.title || 'Raporty') + ' - System Cookies';
+            document.getElementById('languageSwitcher').value = lang;
+        }
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            applyTranslations(lang);
+            localStorage.setItem('adminLanguage', lang);
+        }
+
+        async function loadVersion() {
+            try {
+                const response = await fetch('./version.json');
+                const data = await response.json();
+                if (data.version) {
+                    document.getElementById('systemVersion').textContent = data.version;
+                }
+            } catch (error) {
+                console.error('Błąd ładowania wersji:', error);
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+
+        // Zamykanie sidebar po kliknięciu w link (na mobile)
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('.sidebar .nav-item');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            });
+
+            // Zamykanie sidebar po kliknięciu w overlay (puste miejsce)
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.addEventListener('click', function() {
+                    const sidebar = document.querySelector('.sidebar');
+                    if (sidebar && window.innerWidth <= 768 && sidebar.classList.contains('open')) {
+                        sidebar.classList.remove('open');
+                    }
+                });
+            }
+        });
+
+        const savedLang = localStorage.getItem('adminLanguage') || 'pl';
+        loadTranslations(savedLang).then(() => {
+            loadReport('gdpr');
+            loadVersion();
+        });
+    </script>
+</body>
+</html>
